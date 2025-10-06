@@ -24,11 +24,17 @@ public class RabbitMQTopology {
         return new Queue(ORDER_ACCEPTED_QUEUE_NAME, true); // durable
     }
 
-    // 3. Bind the queue to the exchange with a routing key
+
     @Bean
-    Binding binding(Queue orderAcceptedQueue, TopicExchange orderEventsExchange) {
-        return BindingBuilder.bind(orderAcceptedQueue)
-                .to(orderEventsExchange)
-                .with("order.accepted"); // routing key
+    Binding helloQueueToDemoExchangeBinding() {
+        return BindingBuilder.bind(orderAcceptedQueue()).to(orderEventsExchange()).with("say.hello.*");
     }
+
+    // 3. Bind the queue to the exchange with a routing key
+//    @Bean
+//    Binding binding(Queue orderAcceptedQueue, TopicExchange orderEventsExchange) {
+//        return BindingBuilder.bind(orderAcceptedQueue)
+//                .to(orderEventsExchange)
+//                .with("order.accepted"); // routing key
+//    }
 }

@@ -1,0 +1,36 @@
+package be.kdg.sa.backend.infrastructure.messaging.listeners;
+
+import be.kdg.sa.backend.infrastructure.messaging.events.OrderAcceptedEvent;
+import be.kdg.sa.backend.infrastructure.messaging.events.OrderReadyForPickupEvent;
+import be.kdg.sa.backend.infrastructure.messaging.events.OrderRejectedEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import org.springframework.stereotype.Component;
+
+@Component
+public class OrderEventListener {
+    private static final Logger log = LoggerFactory.getLogger(OrderEventListener.class);
+
+    @RabbitListener(queues = "order.accepted.queue")
+    public void handleOrderAccepted(OrderAcceptedEvent orderAcceptedEvent){
+        log.info("Order accepted for orderId: {}", orderAcceptedEvent.orderId());
+
+        // todo - implement business logic here
+    }
+
+    @RabbitListener(queues = "order.rejected.queue")
+    public void handleOrderRejected(OrderRejectedEvent orderRejectedEvent){
+        log.info("Order rejected for orderId: {}", orderRejectedEvent.orderId());
+
+        // todo - implement business logic here
+    }
+
+    @RabbitListener(queues = "order.ready.queue")
+    public void handleOrderReadyForPickup(OrderReadyForPickupEvent orderReadyForPickupEvent){
+
+        log.info("Order ready for pickup for orderId: {}", orderReadyForPickupEvent.orderId());
+
+        // todo - implement business logic here
+    }
+}
