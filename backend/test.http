@@ -1,0 +1,5 @@
+###
+GET http://localhost:9090/api/restaurants
+
+### KABSA PARADISE ->
+GET http://localhost:9090/api/restaurants/123e4567-e89b-12d3-a456-426614174000
