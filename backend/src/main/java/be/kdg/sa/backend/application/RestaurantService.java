@@ -1,6 +1,6 @@
-package be.kdg.sa.backend.api.restaurant;
+package be.kdg.sa.backend.application;
 
-import be.kdg.sa.backend.application.RestaurantClient;
+import be.kdg.sa.backend.api.restaurant.RestaurantDto;
 import be.kdg.sa.backend.api.menu.MenuDto;
 import org.springframework.stereotype.Service;
 
@@ -24,7 +24,4 @@ public class RestaurantService {
         return restaurantClient.getRestaurant(id);
     }
 
-    public MenuDto getRestaurantMenu(UUID restaurantId) {
-        return restaurantClient.getRestaurantMenu(restaurantId);
-    }
 }
