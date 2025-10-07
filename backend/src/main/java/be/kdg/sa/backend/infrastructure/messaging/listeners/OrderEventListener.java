@@ -1,5 +1,6 @@
 package be.kdg.sa.backend.infrastructure.messaging.listeners;
 
+import be.kdg.sa.backend.infrastructure.messaging.config.RabbitMQTopology;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderAcceptedEvent;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderReadyForPickupEvent;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderRejectedEvent;
@@ -12,21 +13,21 @@ import org.springframework.stereotype.Component;
 public class OrderEventListener {
     private static final Logger log = LoggerFactory.getLogger(OrderEventListener.class);
 
-    @RabbitListener(queues = "order.accepted.queue")
+    @RabbitListener(queues = RabbitMQTopology.ORDER_ACCEPTED_QUEUE)
     public void handleOrderAccepted(OrderAcceptedEvent orderAcceptedEvent){
         log.info("Order accepted for orderId: {}", orderAcceptedEvent.orderId());
 
         // todo - implement business logic here
     }
 
-    @RabbitListener(queues = "order.rejected.queue")
+    @RabbitListener(queues = RabbitMQTopology.ORDER_REJECTED_QUEUE)
     public void handleOrderRejected(OrderRejectedEvent orderRejectedEvent){
         log.info("Order rejected for orderId: {}", orderRejectedEvent.orderId());
 
         // todo - implement business logic here
     }
 
-    @RabbitListener(queues = "order.ready.queue")
+    @RabbitListener(queues = RabbitMQTopology.ORDER_READY_QUEUE)
     public void handleOrderReadyForPickup(OrderReadyForPickupEvent orderReadyForPickupEvent){
 
         log.info("Order ready for pickup for orderId: {}", orderReadyForPickupEvent.orderId());
