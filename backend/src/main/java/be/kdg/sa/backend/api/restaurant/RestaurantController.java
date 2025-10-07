@@ -1,6 +1,6 @@
 package be.kdg.sa.backend.api.restaurant;
 
-
+import be.kdg.sa.backend.api.menu.MenuDto;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +30,12 @@ public class RestaurantController {
     public ResponseEntity<RestaurantDto> getRestaurant(@PathVariable UUID id) {
         RestaurantDto restaurant = restaurantService.getRestaurant(id);
         return ResponseEntity.ok(restaurant);
+    }
+
+    @GetMapping("/{id}/menu")
+    public ResponseEntity<MenuDto> getRestaurantMenu(@PathVariable UUID id) {
+        MenuDto menu = restaurantService.getRestaurantMenu(id);
+        return ResponseEntity.ok(menu);
     }
 }
 
