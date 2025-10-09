@@ -1,6 +1,6 @@
 package be.kdg.sa.backend.application;
 
-import be.kdg.sa.backend.api.restaurant.RestaurantDto;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -74,6 +74,23 @@ public class RestaurantClient {
             throw new RuntimeException("Error calling restaurant service for restaurant " + id, e);
         }
     }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+private record RestaurantDto(
+    UUID id,
+    String name,
+    String address,
+    String logoUrl,
+    String typeRestaurant,
+    List<OpeningHoursDto> openingHours
+) {
+
+    public record OpeningHoursDto(
+        String day,
+        String openAt,
+        String closeAt
+    ) {}
+}
 
 
 }

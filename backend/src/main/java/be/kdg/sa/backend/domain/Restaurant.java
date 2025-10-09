@@ -1,13 +1,13 @@
-package be.kdg.sa.backend.api.restaurant;
+package be.kdg.sa.backend.domain;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import java.time.DayOfWeek;
-import java.time.LocalTime;
+import org.jmolecules.ddd.annotation.ValueObject;
+
 import java.util.List;
 import java.util.UUID;
 
-@JsonIgnoreProperties(ignoreUnknown = true)
-public record RestaurantDto(
+@ValueObject
+public record Restaurant(
     UUID id, 
     String name, 
     String address, 

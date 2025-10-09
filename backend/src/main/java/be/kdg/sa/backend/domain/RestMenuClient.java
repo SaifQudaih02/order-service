@@ -1,4 +1,4 @@
-package be.kdg.sa.backend.application;
+package be.kdg.sa.backend.domain;
 
 import be.kdg.sa.backend.api.menu.MenuDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -12,7 +12,7 @@ import java.net.http.HttpResponse;
 import java.util.UUID;
 
 @Service
-public class MenuClient {
+public class RestMenuClient implements MenuClient {
     @Value("${restaurant.service.base-url:http://localhost:8080}")
     private String menuServiceUrl;
 
@@ -20,7 +20,7 @@ public class MenuClient {
     private final ObjectMapper objectMapper = new ObjectMapper();
 
 
-    public MenuDto getMenu(UUID menuId) {
+    @Override public MenuDto getMenu(UUID menuId) {
         try {
             String url = menuServiceUrl + "/api/menus/" + menuId;
 

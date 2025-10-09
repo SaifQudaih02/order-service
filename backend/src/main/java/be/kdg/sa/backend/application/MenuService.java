@@ -1,6 +1,7 @@
 package be.kdg.sa.backend.application;
 
 import be.kdg.sa.backend.api.menu.MenuDto;
+import be.kdg.sa.backend.domain.MenuClient;
 import org.springframework.stereotype.Service;
 
 

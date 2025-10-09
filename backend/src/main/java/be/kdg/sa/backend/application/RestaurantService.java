@@ -1,7 +1,5 @@
 package be.kdg.sa.backend.application;
 
-import be.kdg.sa.backend.api.restaurant.RestaurantDto;
-import be.kdg.sa.backend.api.menu.MenuDto;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
