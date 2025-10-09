@@ -2,7 +2,7 @@ package be.kdg.sa.backend.application;
 
 import be.kdg.sa.backend.domain.restaurant.Menu;
 import be.kdg.sa.backend.domain.restaurant.Restaurant;
-import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
+import be.kdg.sa.backend.infrastructure.restaurant.RestRestaurantClient;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,9 +12,9 @@ import java.util.UUID;
 @Service
 public class RestaurantService {
     
-    private final RestaurantClient restaurantClient;
+ private final RestRestaurantClient restaurantClient;
 
-    public RestaurantService(RestaurantClient restaurantClient) {
+    public RestaurantService(RestRestaurantClient restaurantClient) {
         this.restaurantClient = restaurantClient;
     }
 

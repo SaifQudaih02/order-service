@@ -35,7 +35,7 @@ public class RestaurantController {
         return ResponseEntity.ok(restaurant);
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id}/menu")
     public ResponseEntity<Optional<Menu>> getRestaurantMenu(@PathVariable UUID id) {
         Optional<Menu> menu = restaurantService.getMenu(id);
         return ResponseEntity.ok(menu);

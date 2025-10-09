@@ -6,12 +6,10 @@ import be.kdg.sa.backend.domain.restaurant.Restaurant;
 import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
-
-
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -24,42 +22,106 @@ public class RestRestaurantClient implements RestaurantClient {
 
     private final RestClient restClient;
 
-    public RestRestaurantClient(@Value("restaurantApiClient")final RestClient restClient, RestClient restClient1) {
+    public RestRestaurantClient(@Qualifier("restaurantApiClient") RestClient restClient1) {
         this.restClient = restClient1;
     }
 
     @Override
     public List<Restaurant> getAllRestaurants() {
-        return null;
+        try {
+            final List<RestaurantDto> restaurants = restClient
+                    .get()
+                    .uri("/restaurants")
+                    .retrieve()
+                    .body(new org.springframework.core.ParameterizedTypeReference<List<RestaurantDto>>() {});
+
+            return restaurants != null ? 
+                restaurants.stream()
+                    .map(this::mapToRestaurant)
+                    .toList() : 
+                List.of();
+                
+        } catch (final HttpStatusCodeException e) {
+            LOGGER.warn("Could not retrieve restaurants", e);
+            return List.of();
+        }
     }
+    
     @Override
     public Optional<Menu> getMenu(UUID menuId) {
         try{
-            final RestaurantResponse response = restClient
+            final MenuResponse response = restClient
                     .get()
-                    .uri("/" + menuId.toString())
+                    .uri("/menus/" + menuId.toString())
                     .retrieve()
-                    .body(RestaurantResponse.class);
+                    .body(MenuResponse.class);
 
             return Optional.ofNullable(response)
-                    .map(RestaurantResponse::);
+                    .map(this::mapToMenu);
         } catch (final HttpStatusCodeException e) {
-            LOGGER.warn("Could not retrieve price for product {}", menuId , e);
+            LOGGER.warn("Could not retrieve menu for id {}", menuId, e);
             return Optional.empty();
         }
     }
 
-
-
     @Override
     public Restaurant getRestaurant(UUID id) {
+        try {
+            final RestaurantDto response = restClient
+                    .get()
+                    .uri("/restaurants/" + id.toString())
+                    .retrieve()
+                    .body(RestaurantDto.class);
+
+            return response != null ? mapToRestaurant(response) : null;
+            
+        } catch (final HttpStatusCodeException e) {
+            LOGGER.warn("Could not retrieve restaurant with id {}", id, e);
+            return null;
+        }
+    }
+    
+    private Restaurant mapToRestaurant(RestaurantDto dto) {
+        List<Restaurant.OpeningHoursDto> openingHours = dto.openingHours() != null ?
+            dto.openingHours().stream()
+                .map(oh -> new Restaurant.OpeningHoursDto(oh.day(), oh.openAt(), oh.closeAt()))
+                .toList() :
+            List.of();
+            
+        return new Restaurant(
+            dto.id(),
+            dto.name(),
+            dto.address(),
+            dto.logoUrl(),
+            dto.typeRestaurant(),
+            openingHours
+        );
+    }
+    
+    private Menu mapToMenu(MenuResponse response) {
+        // TODO: Implement menu mapping when Menu class structure is known
         return null;
     }
 
-    public record RestaurantResponse(
+    public record RestaurantDto(
             UUID id,
-            List<Dish> dishes) {
+            String name,
+            String address,
+            String logoUrl,
+            String typeRestaurant,
+            List<OpeningHoursDto> openingHours
+    ) {
+        public record OpeningHoursDto(
+            String day,
+            String openAt,
+            String closeAt
+        ) {}
     }
+
+    public record MenuResponse(
+            UUID id,
+            List<Dish> dishes
+    ) {}
 }
 
 
