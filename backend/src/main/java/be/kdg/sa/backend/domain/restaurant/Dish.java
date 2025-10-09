@@ -1,9 +1,9 @@
-package be.kdg.sa.backend.api.menu;
+package be.kdg.sa.backend.domain.restaurant;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
-public record DishDto(
+public record Dish(
         UUID id,
         String name,
         String description,
