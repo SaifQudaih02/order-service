@@ -99,7 +99,8 @@ public class RestRestaurantClient implements RestaurantClient {
     }
     
     private Menu mapToMenu(MenuDto response) {
-        return new Menu(response.id(), response.dishes());
+        // TODO: Implement menu mapping when Menu class structure is known
+        return null;
     }
 
     public record RestaurantDto(

@@ -1,0 +1,25 @@
+package be.kdg.sa.backend.api.order.dto;
+
+import be.kdg.sa.backend.domain.order.Order;
+import be.kdg.sa.backend.domain.order.OrderLineItem;
+import be.kdg.sa.backend.domain.order.OrderStatus;
+
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.UUID;
+
+public record OrderDto(UUID id, UUID ownerId,  UUID customerId, OrderStatus state, List<OrderLineDto> lines) {
+
+
+    public static OrderDto from(final Order order){
+        return new OrderDto(order.getOrderId().id(), order.getOwnerId().id() , order.getCustomerId().customerId(),
+                order.getOrderStatus() , order.getLineItems().stream().map(OrderLineDto::from).toList());
+    }
+
+    public record OrderLineDto(UUID productId, BigDecimal price , int quantity){
+        public static OrderLineDto from(OrderLineItem orderLine) {
+            return new OrderLineDto(orderLine.getDishId().id(), orderLine.getUnitPrice().amount(),
+                     orderLine.getQuantity());
+        }
+    }
+}

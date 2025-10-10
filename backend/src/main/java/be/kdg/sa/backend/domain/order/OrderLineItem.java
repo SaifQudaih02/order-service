@@ -18,4 +18,16 @@ public class OrderLineItem {
         this.unitPrice = price;
         this.quantity = quantity;
     }
+
+    public DishId getDishId() {
+        return dishId;
+    }
+
+    public Money getUnitPrice() {
+        return unitPrice;
+    }
+
+    public int getQuantity() {
+        return quantity;
+    }
 }

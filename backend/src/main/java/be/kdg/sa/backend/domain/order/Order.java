@@ -13,9 +13,9 @@ public class Order {
     private OrderId orderId;
     private OwnerId ownerId;
     private final CustomerId customerId;
-    private List<OrderLineItem> lineItems = new ArrayList<>();  // we beschouwen dit als basket
-    private OrderStatus orderStatus;
 
+    private OrderStatus orderStatus;
+    private List<OrderLineItem> lineItems = new ArrayList<>();  // we beschouwen dit als basket
     public Order(OrderId orderId, OwnerId ownerId, CustomerId customerId, OrderStatus orderStatus) {
         this.orderId = orderId;
         this.ownerId = ownerId;
@@ -27,7 +27,7 @@ public class Order {
 // get restaurant/1/menu
     //order-*orderlines
 
-    // todo: methode om order te maken! Hebben we de restaurant id nodig om order te maken? "placeOrder" op basis van customer en resturantID
+    //todo: methode om order te maken! Hebben we de restaurant id nodig om order te maken? "placeOrder" op basis van customer en resturantID
     public static Order placeOrder(final CustomerId customerId , OwnerId ownerId){
         return new Order(OrderId.create() , ownerId, customerId, OrderStatus.DRAFT); // voor nu by default draft
     }
