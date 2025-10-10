@@ -11,7 +11,7 @@ GET http://localhost:9090/api/menu/123e4567-e89b-12d3-a456-426614174000
 ####
 
 
-POST http://localhost:8080/api/orders
+POST http://localhost:9090/api/orders
 Accept: application/json
 
 > {%
