@@ -1,8 +1,42 @@
-###
-GET http://localhost:8080/api/restaurants
+### Get all restaurants
+GET http://localhost:9090/api/restaurants
 
-### KABSA PARADISE ->
-GET http://localhost:8080/api/restaurants/123e4567-e89b-12d3-a456-426614174000
+### Get specific restaurant - KABSA PARADISE
+GET http://localhost:9090/api/restaurants/123e4567-e89b-12d3-a456-426614174000
 
-###
-GET http://localhost:9090/api/menu/123e4567-e89b-12d3-a456-426614174000
+### Get restaurant menu
+GET http://localhost:9090/api/restaurants/123e4567-e89b-12d3-a456-426614174000/menu
+
+### Create order
+POST http://localhost:9090/api/orders
+Content-Type: application/json
+
+{
+  "customerId": "c47f7a7e-4e89-4a5a-9b8c-1d2e3f4a5b6c",
+  "ownerId": "123e4567-e89b-12d3-a456-426614174000"
+}
+
+#### Add dish to basket (replace {orderId} with actual order ID)
+#POST http://localhost:9090/api/orders/1681489c-8919-4c1f-9b8c-fc7f9e91fc52/basket/items
+#Content-Type: application/json
+#
+#{
+#  "quantity": 2
+#}
+#
+#### Update dish quantity in basket
+#PUT http://localhost:9090/api/orders/9bed92e5-ef41-4c1d-9472-94c30086652b/basket/items/{dishId}
+#Content-Type: application/json
+#
+#{
+#  "quantity": 3
+#}
+#
+#### Remove dish from basket
+#DELETE http://localhost:9090/api/orders/{orderId}/basket/items/{dishId}
+#
+#### Clear basket
+#DELETE http://localhost:9090/api/orders/{orderId}/basket
+#
+#### Place order
+#POST http://localhost:9090/api/orders/{orderId}/place
