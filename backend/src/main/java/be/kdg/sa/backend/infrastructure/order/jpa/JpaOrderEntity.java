@@ -5,11 +5,10 @@ import be.kdg.sa.backend.domain.customer.CustomerId;
 import be.kdg.sa.backend.domain.order.Order;
 import be.kdg.sa.backend.domain.order.OrderId;
 import be.kdg.sa.backend.domain.restaurant.DishId;
-import be.kdg.sa.backend.domain.restaurant.OwnerId;
+import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import jakarta.persistence.*;
 import be.kdg.sa.backend.domain.order.OrderStatus;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -73,7 +72,7 @@ public class JpaOrderEntity {
     }
 
     public Order toDomain() {
-        Order order = new Order(new OrderId(orderId),new OwnerId(ownerId),new CustomerId(customerId), orderStatus);
+        Order order = new Order(new OrderId(orderId),new RestaurantId(ownerId),new CustomerId(customerId), orderStatus);
 
         lineItems.forEach(line -> order.addDish(
                 new DishId(line.getId().getDishId()),

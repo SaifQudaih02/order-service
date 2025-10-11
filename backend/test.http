@@ -1,19 +1,30 @@
-###
+### Get all restaurants
 GET http://localhost:8080/api/restaurants
 
-### KABSA PARADISE ->
+### KABSA PARADISE -> Get specific restaurant
 GET http://localhost:8080/api/restaurants/123e4567-e89b-12d3-a456-426614174000
 
-###
+### Get menu for restaurant
 GET http://localhost:9090/api/menu/123e4567-e89b-12d3-a456-426614174000
 
 
-####
+### ===========================================
+### ORDER API TESTS
+### ===========================================
 
-
+### Create a new order
 POST http://localhost:9090/api/orders
-Accept: application/json
+Content-Type: application/json
 
 > {%
     client.global.set("orderId", response.body['id']);
+    client.log("Order created with ID: " + response.body['id']);
 %}
+
+### Get order by ID
+GET http://localhost:8080/api/orders/550139ac-fcb6-4000-ab3a-44c85329580e
+Accept: application/json
+
+### Get all orders
+GET http://localhost:8080/api/orders
+Accept: application/json

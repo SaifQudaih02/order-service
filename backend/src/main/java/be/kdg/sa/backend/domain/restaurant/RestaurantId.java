@@ -4,8 +4,8 @@ import org.springframework.util.Assert;
 
 import java.util.UUID;
 
-public record OwnerId(UUID id) {
-    public OwnerId{
+public record RestaurantId(UUID id) {
+    public RestaurantId {
         Assert.notNull(id, "id can not be null");
     }
 }
