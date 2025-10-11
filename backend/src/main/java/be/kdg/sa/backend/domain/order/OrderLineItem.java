@@ -27,7 +27,26 @@ public class OrderLineItem {
         return unitPrice;
     }
 
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
+    }
+
     public int getQuantity() {
         return quantity;
+    }
+
+    public void addQuantity(final int quantity) {
+        validateQuantityMustBeLargerThanZero(quantity);
+        this.quantity += quantity;
+    }
+
+    public boolean isForProductWithPrice(DishId dishId, Money price) {
+        return this.dishId.equals(dishId) && this.unitPrice.equals(price);
+    }
+
+    private static void validateQuantityMustBeLargerThanZero(final int quantity) {
+        if (quantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be > 0");
+        }
     }
 }
