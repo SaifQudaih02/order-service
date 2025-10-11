@@ -16,15 +16,37 @@ GET http://localhost:9090/api/menu/123e4567-e89b-12d3-a456-426614174000
 POST http://localhost:9090/api/orders
 Content-Type: application/json
 
+{
+  "restaurantId": "123e4567-e89b-12d3-a456-426614174000",
+  "customerId": "550e8400-e29b-41d4-a716-446655440000",
+  "dishes": []
+}
+
 > {%
     client.global.set("orderId", response.body['id']);
-    client.log("Order created with ID: " + response.body['id']);
+    client.log("Empty order created with ID: " + response.body['id']);
 %}
 
-### Get order by ID
-GET http://localhost:8080/api/orders/550139ac-fcb6-4000-ab3a-44c85329580e
+### Step 2: Add first dish to the order
+POST http://localhost:9090/api/orders/{{orderId}}/dishes
+Content-Type: application/json
 Accept: application/json
 
-### Get all orders
-GET http://localhost:8080/api/orders
+{
+  "dishId": "9547dfdf-839f-4189-b4f7-d3ae56c1ebc4",
+  "quantity": 3
+}
+
+### Step 3: Add second dish to the order
+POST http://localhost:9090/api/orders/{{orderId}}/dishes
+Content-Type: application/json
+Accept: application/json
+
+{
+  "dishId": "5e2a3d8f-9d4f-4c9f-8f0d-02a65c90e1ab",
+  "quantity": 1
+}
+
+### Step 4: Get order by ID (to see all dishes)
+GET http://localhost:9090/api/orders/{{orderId}}
 Accept: application/json

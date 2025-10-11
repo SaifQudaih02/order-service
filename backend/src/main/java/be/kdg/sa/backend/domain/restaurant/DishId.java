@@ -1,5 +1,6 @@
 package be.kdg.sa.backend.domain.restaurant;
 
+import be.kdg.sa.backend.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;
 
@@ -12,5 +13,9 @@ public record DishId(UUID id) {
 
     public static DishId create(){
         return new DishId( UUID.randomUUID());
+    }
+
+    public NotFoundException notFound() {
+        return new NotFoundException("Dish [" + id + "] not found");
     }
 }
