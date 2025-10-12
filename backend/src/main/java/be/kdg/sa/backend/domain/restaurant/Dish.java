@@ -8,7 +8,7 @@ public record Dish(
         String name,
         String description,
         BigDecimal price,
-        String status,  // String instead of enum to avoid dependency on Restaurant Service enums
+        String status,
         boolean inStock
 ) {
 }
