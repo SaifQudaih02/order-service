@@ -16,7 +16,7 @@ public record OrderDto(UUID id, UUID ownerId,  UUID customerId, OrderStatus stat
                 order.getOrderStatus() , order.getLineItems().stream().map(OrderLineDto::from).toList());
     }
 
-    public record OrderLineDto(UUID productId, BigDecimal price , int quantity){
+    public record OrderLineDto(UUID dishId, BigDecimal price , int quantity){
         public static OrderLineDto from(OrderLineItem orderLine) {
             return new OrderLineDto(orderLine.getDishId().id(), orderLine.getUnitPrice().amount(),
                      orderLine.getQuantity());
