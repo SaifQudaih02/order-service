@@ -21,7 +21,8 @@ public class DbOrderRepository implements OrderRepository {
 
     @Override
     public Optional<Order> findById(OrderId orderId) {
-        return Optional.empty();
+        return this.jpaOrderRepository.findById(orderId.id())
+                .map(JpaOrderEntity::toDomain);
     }
 
     @Override

@@ -1,5 +1,6 @@
 package be.kdg.sa.backend.domain.order;
 
+import be.kdg.sa.backend.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;
 
@@ -12,5 +13,9 @@ public record OrderId(UUID id) {
 
     public static OrderId create(){
         return new OrderId(UUID.randomUUID());
+    }
+
+    public NotFoundException notFound() {
+        return new NotFoundException("Order [" + id + "] not found");
     }
 }
