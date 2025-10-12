@@ -50,11 +50,11 @@ public class RestRestaurantClient implements RestaurantClient {
     @Override
     public Optional<Menu> getMenu(UUID menuId) {
         try{
-            final MenuDto response = restClient
+            final MenuResponse response = restClient
                     .get()
                     .uri("/menus/" + menuId.toString())
                     .retrieve()
-                    .body(MenuDto.class);
+                    .body(MenuResponse.class);
 
             return Optional.ofNullable(response)
                     .map(this::mapToMenu);
@@ -98,7 +98,7 @@ public class RestRestaurantClient implements RestaurantClient {
         );
     }
     
-    private Menu mapToMenu(MenuDto response) {
+    private Menu mapToMenu(MenuResponse response) {
         // TODO: Implement menu mapping when Menu class structure is known
         return null;
     }
@@ -118,7 +118,7 @@ public class RestRestaurantClient implements RestaurantClient {
         ) {}
     }
 
-    public record MenuDto(
+    public record MenuResponse(
             UUID id,
             List<Dish> dishes
     ) {}

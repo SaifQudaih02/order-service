@@ -1,11 +1,18 @@
 ### Get all restaurants
 GET http://localhost:8080/api/restaurants
 
+### Get all restaurants
+GET http://localhost:8080/api/restaurants
+
+
+
 ### KABSA PARADISE -> Get specific restaurant
 GET http://localhost:8080/api/restaurants/123e4567-e89b-12d3-a456-426614174000
+Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI5ZXlpWWE1aFhud25IVDV1cFJQWTNacEhXOEhHYTlqMlhEMlZVMDdjRUY4In0.eyJleHAiOjE3NjAyNzU2MjksImlhdCI6MTc2MDI3MjYzMCwianRpIjoiNDYyMTFkZDUtMWNmMS0zYTlhLWJhMDctY2JhYzNmMDU3NGM3IiwiaXNzIjoiaHR0cDovL2xvY2FsaG9zdDo4MTgwL3JlYWxtcy9rZWVwZGlzaGVzZ29pbmciLCJhdWQiOiJiYWNrZW5kLWNsaWVudCIsInN1YiI6IjNhYzViNjNlLWU1MTUtNDcyNS04OGQyLTRhYTkyZjBhYzdmYyIsInR5cCI6IklEIiwiYXpwIjoiYmFja2VuZC1jbGllbnQiLCJzaWQiOiJjYmQ4MWY4Yy04NjYzLTRmMDgtYmM1MS03N2U0ODRhM2JlZmEiLCJhdF9oYXNoIjoidnlFM2Vza1dQcmcwN0JQT2FjZEZwQSIsImFjciI6IjEiLCJlbWFpbF92ZXJpZmllZCI6ZmFsc2UsIm5hbWUiOiJvd25lciBvd25lciIsInByZWZlcnJlZF91c2VybmFtZSI6Im93bmVyIiwiZ2l2ZW5fbmFtZSI6Im93bmVyIiwiZmFtaWx5X25hbWUiOiJvd25lciIsImVtYWlsIjoib3duZXJAZXhhbXBsZS5jb20ifQ.F0bfIwkQU7AYTYvQyBO_wwK0wDo14szUZLwVHpuuj8LhYbasdcm0WeYD6YIPbwn7GABdj5tU9S8iO_RC8jcbnR4JkUVeZx2qyswdirAYs17J-K6sBB_2Ro5JXZvDxtizqiYKCapFRvZWQ5uZVjHK6IKhjfusIFgwLeDLjeCoaf6ULrGNsYo5jOEB-U-mwCugrT1VDMBLvBPKWOikwnsBH4eT4ljfr8ZyQidUwJxC857CzUkaJr6WuEH1vki2N-gbZV255iHlahkXwQI2nBTqgT4RdDEvjTj-_J_I4cueDfeiKvywKj9Oc_2buoIgLu99yjZHkQnL2Ctu5kIDxLTPGg
+
 
 ### Get menu for restaurant
-GET http://localhost:9090/api/menu/123e4567-e89b-12d3-a456-426614174000
+GET http://localhost:8080/api/menus/123e4567-e89b-12d3-a456-426614174000
 
 
 ### ===========================================
