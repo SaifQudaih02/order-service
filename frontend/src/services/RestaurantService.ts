@@ -2,7 +2,7 @@ import type {Restaurant} from '../domain/Restaurant'
 import type {Menu} from '../domain/Menu'
 
 
-const SERVER_URL = "http://localhost:8080/api/";
+const SERVER_URL = "http://localhost:9090/api/";
 const RESTAURANT_URL = SERVER_URL + "restaurants";
 const MENU_URL = `${SERVER_URL}menus`;
 

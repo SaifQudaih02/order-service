@@ -35,23 +35,46 @@ public class RestRestaurantClient implements RestaurantClient {
                     .get()
                     .uri("/api/restaurants")
                     .retrieve()
-                    .body(new org.springframework.core.ParameterizedTypeReference<List<RestaurantDto>>() {});
+                    .body(new org.springframework.core.ParameterizedTypeReference<List<RestaurantDto>>() {
+                    });
 
-            return restaurants != null ? 
-                restaurants.stream()
-                    .map(this::mapToRestaurant)
-                    .toList() : 
-                List.of();
-                
+            return restaurants != null ?
+                    restaurants.stream()
+                            .map(this::mapToRestaurant)
+                            .toList() :
+                    List.of();
+
         } catch (final HttpStatusCodeException e) {
             LOGGER.warn("Could not retrieve restaurants", e);
             return List.of();
         }
     }
-    
+
+    @Override
+    public List<Restaurant> getAllOpenRestaurants() {
+        try {
+            final List<RestaurantDto> restaurants = restClient
+                    .get()
+                    .uri("/api/restaurants/open")
+                    .retrieve()
+                    .body(new org.springframework.core.ParameterizedTypeReference<List<RestaurantDto>>() {
+                    });
+
+            return restaurants != null ?
+                    restaurants.stream()
+                            .map(this::mapToRestaurant)
+                            .toList() :
+                    List.of();
+
+        } catch (final HttpStatusCodeException e) {
+            LOGGER.warn("Could not retrieve restaurants", e);
+            return List.of();
+        }
+    }
+
     @Override
     public Optional<Menu> getMenu(UUID menuId) {
-        try{
+        try {
             final MenuResponse response = restClient
                     .get()
                     .uri("/api/menus/" + menuId.toString())
@@ -76,33 +99,39 @@ public class RestRestaurantClient implements RestaurantClient {
                     .body(RestaurantDto.class);
 
             return mapToRestaurant(response);
-            
+
         } catch (final HttpStatusCodeException e) {
             LOGGER.warn("Could not retrieve restaurant with id {}", id, e);
             return null;
         }
     }
-    
+
     private Restaurant mapToRestaurant(RestaurantDto dto) {
         List<Restaurant.OpeningHoursDto> openingHours = dto.openingHours() != null ?
-            dto.openingHours().stream()
-                .map(oh -> new Restaurant.OpeningHoursDto(oh.day(), oh.openAt(), oh.closeAt()))
-                .toList() :
-            List.of();
-            
+                dto.openingHours().stream()
+                        .map(oh -> new Restaurant.OpeningHoursDto(oh.day(), oh.openAt(), oh.closeAt()))
+                        .toList() :
+                List.of();
+
         return new Restaurant(
-            dto.id(),
-            dto.name(),
-            dto.address(),
-            dto.logoUrl(),
-            dto.typeRestaurant(),
-            openingHours
+                dto.id(),
+                dto.name(),
+                dto.address(),
+                dto.logoUrl(),
+                dto.typeRestaurant(),
+                openingHours
         );
     }
-    
+
     private Menu mapToMenu(MenuResponse response) {
-        // TODO: Implement menu mapping when Menu class structure is known
-        return null;
+        List<Dish> dishes = response.dishes() != null ?
+                response.dishes() :
+                List.of();
+        return new Menu(
+                response.id(),
+                dishes
+        );
+
     }
 
     @Override
@@ -133,16 +162,18 @@ public class RestRestaurantClient implements RestaurantClient {
             List<OpeningHoursDto> openingHours
     ) {
         public record OpeningHoursDto(
-            String day,
-            String openAt,
-            String closeAt
-        ) {}
+                String day,
+                String openAt,
+                String closeAt
+        ) {
+        }
     }
 
     public record MenuResponse(
             UUID id,
             List<Dish> dishes
-    ) {}
+    ) {
+    }
 
     private record DishResponse(
             UUID id,
@@ -151,7 +182,8 @@ public class RestRestaurantClient implements RestaurantClient {
             BigDecimal price,
             String status,
             boolean inStock
-    ) {}
+    ) {
+    }
 }
 
 

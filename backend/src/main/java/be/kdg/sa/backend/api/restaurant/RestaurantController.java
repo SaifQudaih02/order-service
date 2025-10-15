@@ -28,6 +28,11 @@ public class RestaurantController {
         List<Restaurant> restaurants = restaurantService.getAllRestaurants();
         return ResponseEntity.ok(restaurants);
     }
+    @GetMapping("/open")
+    public ResponseEntity<List<Restaurant>> getAllOpenRestaurants() {
+        List<Restaurant> restaurants = restaurantService.getAllOpenRestaurants();
+        return ResponseEntity.ok(restaurants);
+    }
 
     @GetMapping("/{id}")
     public ResponseEntity<Restaurant> getRestaurant(@PathVariable UUID id) {

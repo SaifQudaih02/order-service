@@ -21,6 +21,9 @@ public class RestaurantService {
     public List<Restaurant> getAllRestaurants() {
         return restaurantClient.getAllRestaurants();
     }
+    public List<Restaurant> getAllOpenRestaurants() {
+        return restaurantClient.getAllOpenRestaurants();
+    }
 
     public Restaurant getRestaurant(UUID id) {
         return restaurantClient.getRestaurant(id);

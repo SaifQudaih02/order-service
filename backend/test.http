@@ -2,6 +2,9 @@
 GET http://localhost:9090/api/restaurants
 
 ### Get all restaurants
+GET http://localhost:9090/api/restaurants/open
+
+### Get all restaurants
 GET http://localhost:9090/api/restaurants/123e4567-e89b-12d3-a456-426614174000
 
 
@@ -12,7 +15,7 @@ Authorization: Bearer eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICI5ZXlpWW
 
 
 ### Get menu for restaurant
-GET http://localhost:8080/api/menus/123e4567-e89b-12d3-a456-426614174000
+GET http://localhost:9090/api/restaurants/123e4567-e89b-12d3-a456-426614174000/menu
 
 
 ### ===========================================
