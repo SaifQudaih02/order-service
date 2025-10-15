@@ -33,7 +33,7 @@ public class RestRestaurantClient implements RestaurantClient {
         try {
             final List<RestaurantDto> restaurants = restClient
                     .get()
-                    .uri("/restaurants")
+                    .uri("/api/restaurants")
                     .retrieve()
                     .body(new org.springframework.core.ParameterizedTypeReference<List<RestaurantDto>>() {});
 
@@ -54,7 +54,7 @@ public class RestRestaurantClient implements RestaurantClient {
         try{
             final MenuResponse response = restClient
                     .get()
-                    .uri("/menus/" + menuId.toString())
+                    .uri("/api/menus/" + menuId.toString())
                     .retrieve()
                     .body(MenuResponse.class);
 
@@ -71,11 +71,11 @@ public class RestRestaurantClient implements RestaurantClient {
         try {
             final RestaurantDto response = restClient
                     .get()
-                    .uri("/restaurants/" + id.toString())
+                    .uri("/api/restaurants/" + id.toString())
                     .retrieve()
                     .body(RestaurantDto.class);
 
-            return response != null ? mapToRestaurant(response) : null;
+            return mapToRestaurant(response);
             
         } catch (final HttpStatusCodeException e) {
             LOGGER.warn("Could not retrieve restaurant with id {}", id, e);
@@ -124,10 +124,6 @@ public class RestRestaurantClient implements RestaurantClient {
         }
     }
 
-
-    private record PriceResponse(BigDecimal price) {
-    }
-
     public record RestaurantDto(
             UUID id,
             String name,
@@ -148,16 +144,6 @@ public class RestRestaurantClient implements RestaurantClient {
             List<Dish> dishes
     ) {}
 
-    private record DishDto(
-            UUID id,
-            String name,
-            String description,
-            BigDecimal price,
-            String status,
-            boolean inStock
-    ) {}
-
-    // Binnen infrastructuur
     private record DishResponse(
             UUID id,
             String name,

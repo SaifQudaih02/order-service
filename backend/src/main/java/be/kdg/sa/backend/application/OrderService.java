@@ -30,15 +30,6 @@ public class OrderService {
         return order;
     }
 
-//    public Order addDish(final OrderId orderId , final OwnerId ownerId, final DishId dishId , final int quantity){
-//        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
-//        Money price = restaurantClient.getPrice(ownerId, dishId)
-//                .orElseThrow(dishId::notFound);
-//        order.addDish(dishId , price , quantity);
-//        orderRepository.save(order);
-//        return order;
-//    }
-
     public Order addDish(final OrderId orderId, final OwnerId ownerId, final DishId dishId, final int quantity){
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
 

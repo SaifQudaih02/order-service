@@ -1,8 +1,8 @@
 ### Get all restaurants
-GET http://localhost:8080/api/restaurants
+GET http://localhost:9090/api/restaurants
 
 ### Get all restaurants
-GET http://localhost:8080/api/restaurants
+GET http://localhost:9090/api/restaurants/123e4567-e89b-12d3-a456-426614174000
 
 
 
