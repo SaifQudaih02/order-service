@@ -11,5 +11,6 @@ export default defineConfig(({ command }) => ({
 			},
 		},
 	},
+	appType: 'spa',
 }))
 

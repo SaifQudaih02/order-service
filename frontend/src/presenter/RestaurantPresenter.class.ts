@@ -1,0 +1,176 @@
+import { getRestaurants, getRestaurantMenu } from '../services/RestaurantService'
+import { CartManager } from './cartManager'
+import { OrderManager } from './orderManager'
+import {
+  renderRestaurantList,
+  renderLoadingState,
+  renderErrorState,
+  attachRestaurantClickHandlers
+} from './restaurantListView'
+import {
+  renderMenuView,
+  renderMenuLoadingState,
+  renderMenuErrorState,
+  updateCartSummary,
+  attachQuantityControlHandlers,
+  attachCartControlHandlers
+} from './menuView'
+import page from 'page'
+
+const DEFAULT_CUSTOMER_ID = "550e8400-e29b-41d4-a716-446655449999"
+
+export class RestaurantPresenter {
+  private container: HTMLElement
+  private cart: CartManager
+  private orderManager: OrderManager
+  private currentRestaurantId: string | null = null
+
+  constructor(container: HTMLElement) {
+    this.container = container
+    this.cart = new CartManager()
+    this.orderManager = new OrderManager()
+    this.initializeLayout()
+  }
+
+  private initializeLayout(): void {
+    this.container.innerHTML = `
+      <section class="restaurants-container">
+        <header class="restaurants-header">
+          <h2>🍽️ Restaurants</h2>
+          <button id="reload-restaurants" class="reload-btn">↻ Reload</button>
+        </header>
+        <div id="view-container">
+          <!-- Dynamic content will be rendered here -->
+        </div>
+      </section>
+    `
+  }
+
+  private getViewContainer(): HTMLElement {
+    return this.container.querySelector<HTMLElement>('#view-container')!
+  }
+
+  private getReloadButton(): HTMLButtonElement {
+    return this.container.querySelector<HTMLButtonElement>('#reload-restaurants')!
+  }
+
+  async showRestaurantList(): Promise<void> {
+    const viewContainer = this.getViewContainer()
+    const reloadBtn = this.getReloadButton()
+    
+    viewContainer.innerHTML = `<div id="restaurants-list" class="restaurants-list"></div>`
+    const listEl = viewContainer.querySelector<HTMLDivElement>('#restaurants-list')!
+
+    listEl.innerHTML = renderLoadingState()
+    reloadBtn.disabled = true
+
+    try {
+      const restaurants = await getRestaurants()
+      reloadBtn.disabled = false
+
+      listEl.innerHTML = renderRestaurantList(restaurants)
+      
+      attachRestaurantClickHandlers(listEl, (restaurantId: string) => {
+        page(`/restaurant/${restaurantId}`)
+      })
+
+      const reloadHandler = () => this.showRestaurantList()
+      reloadBtn.removeEventListener('click', reloadHandler)
+      reloadBtn.addEventListener('click', reloadHandler)
+
+    } catch (err: any) {
+      reloadBtn.disabled = false
+      listEl.innerHTML = renderErrorState(err.message)
+    }
+  }
+
+  async showRestaurantMenu(restaurantId: string): Promise<void> {
+    const viewContainer = this.getViewContainer()
+
+    viewContainer.innerHTML = `
+      <div class="menu-navigation">
+        <button id="back-to-list" class="back-btn">← Back to Restaurants</button>
+      </div>
+      <div id="menu-view" class="menu-view"></div>
+    `
+
+    const menuView = viewContainer.querySelector<HTMLDivElement>('#menu-view')!
+    const backBtn = viewContainer.querySelector<HTMLButtonElement>('#back-to-list')!
+
+    backBtn.addEventListener('click', () => {
+      page('/restaurants')
+    })
+
+    try {
+      menuView.innerHTML = renderMenuLoadingState()
+
+      const menu = await getRestaurantMenu(restaurantId)
+      
+      if (!menu) {
+        menuView.innerHTML = renderMenuErrorState('Menu not found')
+        return
+      }
+      
+      this.currentRestaurantId = restaurantId
+      menuView.innerHTML = renderMenuView(menu)
+
+      this.setupMenuEventHandlers(menuView)
+
+    } catch (err: any) {
+      menuView.innerHTML = renderMenuErrorState(err.message)
+    }
+  }
+
+  private setupMenuEventHandlers(menuView: HTMLElement): void {
+    attachQuantityControlHandlers(menuView, this.cart, () => this.handleCartUpdate(menuView))
+    
+    const createOrderBtn = menuView.querySelector('#create-order-btn')
+    createOrderBtn?.addEventListener('click', () => this.handleCreateOrder(menuView))
+    
+    this.handleCartUpdate(menuView)
+  }
+
+  private handleCartUpdate(menuView: HTMLElement): void {
+    updateCartSummary(menuView, this.cart)
+    attachCartControlHandlers(menuView, this.cart, () => this.handleCartUpdate(menuView))
+  }
+
+  private async handleCreateOrder(menuView: HTMLElement): Promise<void> {
+    if (!this.currentRestaurantId || this.cart.isEmpty()) {
+      alert('Please add items to your order first.')
+      return
+    }
+
+    const createOrderBtn = menuView.querySelector('#create-order-btn') as HTMLButtonElement
+    createOrderBtn.disabled = true
+    createOrderBtn.textContent = 'Creating Order...'
+
+    try {
+      const order = await this.orderManager.createOrderFromCart(
+        this.currentRestaurantId,
+        DEFAULT_CUSTOMER_ID,
+        this.cart
+      )
+
+      alert(`Order created successfully! Order ID: ${order.id}`)
+      
+      this.cart.clear()
+      if (this.currentRestaurantId) {
+        await this.showRestaurantMenu(this.currentRestaurantId)
+      }
+
+    } catch (error: any) {
+      console.error('Error creating order:', error)
+      alert(error.message || 'Failed to create order. Please try again.')
+    } finally {
+      createOrderBtn.disabled = false
+      createOrderBtn.textContent = 'Create Order'
+    }
+  }
+
+  resetState(): void {
+    this.orderManager.clearCurrentOrder()
+    this.currentRestaurantId = null
+    this.cart.clear()
+  }
+}
