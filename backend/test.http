@@ -35,12 +35,12 @@ Content-Type: application/json
 %}
 
 ### Step 2: Add first dish to the order
-POST http://localhost:9090/api/orders/{{orderId}}/dishes
+POST http://localhost:9090/api/orders/ef30474f-0a7a-4805-aa04-dd3ea34a03c7/dishes
 Content-Type: application/json
 Accept: application/json
 
 {
-  "dishId": "9547dfdf-839f-4189-b4f7-d3ae56c1ebc4",
+  "dishId": "9c21b2a1-0a0a-4e33-8f45-cf1f8b003001",
   "quantity": 3
 }
 
@@ -50,10 +50,14 @@ Content-Type: application/json
 Accept: application/json
 
 {
-  "dishId": "5e2a3d8f-9d4f-4c9f-8f0d-02a65c90e1ab",
+  "ownerId": "123e4567-e89b-12d3-a456-426614174000",
+  "dishId": "9c21b2a1-0a0a-4e33-8f45-cf1f8b003001",
   "quantity": 1
 }
 
 ### Step 4: Get order by ID (to see all dishes)
 GET http://localhost:9090/api/orders/{{orderId}}
 Accept: application/json
+
+###
+GET http://localhost:8080/api/menus/123e4567-e89b-12d3-a456-426614174000/dishes/9c21b2a1-0a0a-4e33-8f45-cf1f8b003001

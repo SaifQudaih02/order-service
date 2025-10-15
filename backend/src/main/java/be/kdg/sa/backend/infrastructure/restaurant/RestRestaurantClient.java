@@ -1,15 +1,17 @@
 package be.kdg.sa.backend.infrastructure.restaurant;
 
-import be.kdg.sa.backend.domain.restaurant.Dish;
-import be.kdg.sa.backend.domain.restaurant.Menu;
-import be.kdg.sa.backend.domain.restaurant.Restaurant;
-import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
+import be.kdg.sa.backend.domain.Money;
+import be.kdg.sa.backend.domain.order.OrderId;
+import be.kdg.sa.backend.domain.restaurant.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestClient;
+
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -103,6 +105,29 @@ public class RestRestaurantClient implements RestaurantClient {
         return null;
     }
 
+    @Override
+    public Optional<Money> getPrice(final OwnerId ownerId, final DishId dishId) {
+        try {
+            final DishResponse response = restClient
+                    .get()
+                    .uri("/api/menus/" + ownerId.id() + "/dishes/" + dishId.id())
+                    .retrieve()
+                    .body(DishResponse.class);
+
+            return Optional.ofNullable(response)
+                    .map(DishResponse::price)
+                    .map(Money::new);
+
+        } catch (final HttpStatusCodeException e) {
+            LOGGER.warn("Could not retrieve price for dish {} of owner {}", dishId, ownerId, e);
+            return Optional.empty();
+        }
+    }
+
+
+    private record PriceResponse(BigDecimal price) {
+    }
+
     public record RestaurantDto(
             UUID id,
             String name,
@@ -121,6 +146,25 @@ public class RestRestaurantClient implements RestaurantClient {
     public record MenuResponse(
             UUID id,
             List<Dish> dishes
+    ) {}
+
+    private record DishDto(
+            UUID id,
+            String name,
+            String description,
+            BigDecimal price,
+            String status,
+            boolean inStock
+    ) {}
+
+    // Binnen infrastructuur
+    private record DishResponse(
+            UUID id,
+            String name,
+            String description,
+            BigDecimal price,
+            String status,
+            boolean inStock
     ) {}
 }
 

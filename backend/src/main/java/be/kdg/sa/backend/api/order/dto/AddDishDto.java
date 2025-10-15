@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
 
 public record AddDishDto(
+        UUID ownerId,
         @NotNull UUID dishId,
         @Min(0) int quantity
 ) {

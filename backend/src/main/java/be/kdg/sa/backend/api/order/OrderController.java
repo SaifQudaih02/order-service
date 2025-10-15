@@ -7,6 +7,7 @@ import be.kdg.sa.backend.domain.customer.CustomerId;
 import be.kdg.sa.backend.domain.order.Order;
 import be.kdg.sa.backend.domain.order.OrderId;
 import be.kdg.sa.backend.domain.restaurant.DishId;
+import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -35,19 +36,22 @@ public class OrderController {
 
     @PostMapping("{id}/dishes")
     public ResponseEntity<List<OrderDto.OrderLineDto>> addDish(
-        @PathVariable final UUID id,
-        @Valid @RequestBody final AddDishDto dto){
+            @PathVariable final UUID id,
+            @Valid @RequestBody final AddDishDto dto) {
 
         final OrderId orderId = new OrderId(id);
+        final OwnerId ownerId = new OwnerId(dto.ownerId()); // <-- nieuw
         final DishId dishId = new DishId(dto.dishId());
 
-        final Order order = orderService.addDish(orderId, dishId, dto.quantity());
+        final Order order = orderService.addDish(orderId, ownerId, dishId, dto.quantity());
+
         return ResponseEntity.ok(
                 order.getLineItems().stream()
                         .map(OrderDto.OrderLineDto::from)
                         .toList()
         );
     }
+
 
     @GetMapping("/{id}")
     public ResponseEntity<OrderDto> getById(@PathVariable final UUID id) {
