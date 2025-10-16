@@ -1,6 +1,6 @@
 package be.kdg.sa.backend.domain.restaurant;
 
-import be.kdg.sa.backend.NotFoundException;
+import be.kdg.sa.backend.domain.exceptions.NotFoundException;
 import org.jmolecules.ddd.annotation.ValueObject;
 import org.springframework.util.Assert;
 import java.util.UUID;

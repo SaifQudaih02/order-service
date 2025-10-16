@@ -3,9 +3,7 @@ package be.kdg.sa.backend.domain.order;
 import be.kdg.sa.backend.domain.Money;
 import be.kdg.sa.backend.domain.restaurant.DishId;
 import org.jmolecules.ddd.annotation.Entity;
-import org.springframework.util.Assert;
 
-import java.math.BigDecimal;
 
 @Entity
 public class OrderLineItem {
@@ -27,9 +25,6 @@ public class OrderLineItem {
         return unitPrice;
     }
 
-    public void setQuantity(int quantity) {
-        this.quantity = quantity;
-    }
 
     public int getQuantity() {
         return quantity;

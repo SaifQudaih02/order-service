@@ -3,11 +3,13 @@ package be.kdg.sa.backend.api.order.dto;
 import be.kdg.sa.backend.domain.order.Order;
 import be.kdg.sa.backend.domain.order.OrderLineItem;
 import be.kdg.sa.backend.domain.order.OrderStatus;
+import org.jmolecules.ddd.annotation.ValueObject;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+@ValueObject
 public record OrderDto(UUID id, UUID ownerId,  UUID customerId, OrderStatus state, List<OrderLineDto> lines) {
 
 

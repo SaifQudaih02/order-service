@@ -12,7 +12,6 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/restaurants")
-@CrossOrigin(origins = "http://localhost:5173") //mag deze?
 public class RestaurantController {
 
     private final RestaurantService restaurantService;

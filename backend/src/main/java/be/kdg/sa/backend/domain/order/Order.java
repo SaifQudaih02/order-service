@@ -4,20 +4,24 @@ import be.kdg.sa.backend.domain.Money;
 import be.kdg.sa.backend.domain.customer.CustomerId;
 import be.kdg.sa.backend.domain.restaurant.DishId;
 import be.kdg.sa.backend.domain.restaurant.RestaurantId;
+import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
+import org.jmolecules.ddd.annotation.Identity;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@Getter
 @AggregateRoot
 public class Order {
 
+    @Identity
     private OrderId orderId;
-    private RestaurantId ownerId;
+    private final RestaurantId ownerId;
     private final CustomerId customerId;
+    private final OrderStatus orderStatus;
+    private final List<OrderLineItem> lineItems = new ArrayList<>();  // we beschouwen dit als basket
 
-    private OrderStatus orderStatus;
-    private List<OrderLineItem> lineItems = new ArrayList<>();  // we beschouwen dit als basket
     public Order(OrderId orderId, RestaurantId ownerId, CustomerId customerId, OrderStatus orderStatus) {
         this.orderId = orderId;
         this.ownerId = ownerId;
@@ -26,11 +30,11 @@ public class Order {
     }
 
     //todo: methode om order te maken! Hebben we de restaurant id nodig om order te maken? "placeOrder" op basis van customer en resturantID
-    public static Order placeOrder(final CustomerId customerId , RestaurantId ownerId){
-        return new Order(OrderId.create() , ownerId, customerId, OrderStatus.DRAFT); // voor nu by default draft
+    public static Order placeOrder(final CustomerId customerId, RestaurantId ownerId) {
+        return new Order(OrderId.create(), ownerId, customerId, OrderStatus.DRAFT); // voor nu by default draft
     }
 
-    public void addDish(final DishId dishId , final Money price , final int quantity){
+    public void addDish(final DishId dishId, final Money price, final int quantity) {
         final var existingLine = lineItems.stream()
                 .filter(line -> line.isForProductWithPrice(dishId, price))
                 .findFirst();
@@ -40,24 +44,9 @@ public class Order {
                 () -> lineItems.add(new OrderLineItem(dishId, price, quantity))
         );
     }
-    // Getters
-    public OrderId getOrderId() {
-        return orderId;
-    }
-
-    public RestaurantId getOwnerId() {
-        return ownerId;
-    }
-
-    public CustomerId getCustomerId() {
-        return customerId;
-    }
 
     public List<OrderLineItem> getLineItems() {
         return new ArrayList<>(lineItems);
     }
 
-    public OrderStatus getOrderStatus() {
-        return orderStatus;
-    }
 }

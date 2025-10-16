@@ -1,5 +1,5 @@
 package be.kdg.sa.backend.application;
-import be.kdg.sa.backend.NotFoundException;
+import be.kdg.sa.backend.domain.exceptions.NotFoundException;
 import be.kdg.sa.backend.domain.Money;
 import be.kdg.sa.backend.domain.customer.CustomerId;
 import be.kdg.sa.backend.domain.order.Order;
@@ -10,8 +10,6 @@ import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
 import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import org.springframework.stereotype.Service;
-
-import java.util.UUID;
 
 @Service
 public class OrderService {

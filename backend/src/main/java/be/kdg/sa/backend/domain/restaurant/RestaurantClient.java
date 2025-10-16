@@ -1,7 +1,6 @@
 package be.kdg.sa.backend.domain.restaurant;
 
 import be.kdg.sa.backend.domain.Money;
-import be.kdg.sa.backend.domain.order.OrderId;
 
 import java.util.List;
 import java.util.Optional;

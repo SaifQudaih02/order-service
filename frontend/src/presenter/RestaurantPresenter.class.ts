@@ -1,4 +1,4 @@
-import { getRestaurants, getRestaurantMenu } from '../services/RestaurantService'
+ import { getRestaurants, getRestaurantMenu } from '../services/RestaurantService'
 import { CartManager } from './cartManager'
 import { OrderManager } from './orderManager'
 import {
