@@ -4,10 +4,7 @@ import be.kdg.sa.backend.application.RestaurantService;
 import be.kdg.sa.backend.domain.restaurant.Menu;
 import be.kdg.sa.backend.domain.restaurant.Restaurant;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +12,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/restaurants")
+@CrossOrigin(origins = "http://localhost:5173") //mag deze?
 public class RestaurantController {
 
     private final RestaurantService restaurantService;
