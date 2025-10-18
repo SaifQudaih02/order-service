@@ -38,12 +38,13 @@ Content-Type: application/json
 %}
 
 ### Step 2: Add first dish to the order
-POST http://localhost:9090/api/orders/ef30474f-0a7a-4805-aa04-dd3ea34a03c7/dishes
+POST http://localhost:9090/api/orders/{{orderId}}/dishes
 Content-Type: application/json
 Accept: application/json
 
 {
-  "dishId": "9c21b2a1-0a0a-4e33-8f45-cf1f8b003001",
+  "ownerId": "123e4567-e89b-12d3-a456-426614174000",
+  "dishId": "9c21b2a1-0a0a-4e33-8f45-cf1f8b003002",
   "quantity": 3
 }
 

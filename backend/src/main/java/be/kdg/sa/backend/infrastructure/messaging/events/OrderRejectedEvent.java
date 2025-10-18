@@ -1,7 +1,9 @@
 package be.kdg.sa.backend.infrastructure.messaging.events;
 
-import java.util.UUID;
+import org.jmolecules.ddd.annotation.ValueObject;
 
+import java.util.UUID;
+@ValueObject
 public record OrderRejectedEvent(
     UUID orderId,
     UUID restaurantId
