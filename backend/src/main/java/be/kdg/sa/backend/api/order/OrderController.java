@@ -61,4 +61,14 @@ public class OrderController {
         return ResponseEntity.ok(orderDto);
     }
 
+    @PostMapping("/{id}/confirm")
+    public ResponseEntity<OrderDto> confirm(
+            @PathVariable("id") final UUID id)
+    {
+        final OrderId orderId = new OrderId(id);
+        final Order order = orderService.confirm(orderId);
+        final OrderDto dto = OrderDto.from(order);
+        return ResponseEntity.ok(dto);
+
+    }
 }

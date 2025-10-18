@@ -76,6 +76,13 @@ public class OrderService {
         return order;
     }
 
+    public Order confirm(final OrderId orderId) {
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        order.confirm();
+        orderRepository.save(order);
+        return order;
+    }
+
 
     public Order getById(final OrderId orderId) {
         return orderRepository.findById(orderId).orElseThrow(orderId::notFound);

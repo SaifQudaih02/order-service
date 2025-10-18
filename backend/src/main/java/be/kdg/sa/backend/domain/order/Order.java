@@ -15,11 +15,12 @@ import java.util.List;
 @AggregateRoot
 public class Order {
 
+    public static final int MAX_ORDER_LINES = 10;
     @Identity
     private OrderId orderId;
     private final RestaurantId ownerId;
     private final CustomerId customerId;
-    private final OrderStatus orderStatus;
+    private OrderStatus orderStatus;
     private final List<OrderLineItem> lineItems = new ArrayList<>();  // we beschouwen dit als basket
 
     public Order(OrderId orderId, RestaurantId ownerId, CustomerId customerId, OrderStatus orderStatus) {
@@ -43,6 +44,19 @@ public class Order {
                 line -> line.addQuantity(quantity),
                 () -> lineItems.add(new OrderLineItem(dishId, price, quantity))
         );
+    }
+
+    public void confirm() {
+        if (orderStatus != OrderStatus.PLACED) {
+            throw new IllegalStateException("Order cannot be confirmed in state " + orderStatus);
+        }
+        if (lineItems.isEmpty()) {
+            throw new IllegalStateException("This order has no products");
+        }
+        if (lineItems.size() > MAX_ORDER_LINES) {
+            throw new IllegalStateException("This order is too large");
+        }
+        orderStatus = OrderStatus.CONFIRMED;
     }
 
     public List<OrderLineItem> getLineItems() {
