@@ -13,15 +13,15 @@ import org.springframework.stereotype.Service;
 import be.kdg.sa.backend.infrastructure.messaging.publishers.OrderEventPublisher;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderPlacedEvent;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderLineItemMessage;
+import lombok.extern.slf4j.Slf4j;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 public class OrderService {
-
     private final OrderRepository orderRepository;
     private final RestaurantClient restaurantClient;
     private final OrderEventPublisher orderEventPublisher;
@@ -32,7 +32,6 @@ public class OrderService {
         this.orderEventPublisher = orderEventPublisher;
     }
 
-    // todo: deze beter maken
     public Order placeOrder(final CustomerId customerId , final RestaurantId ownerId){
         final Order order = Order.create(customerId , ownerId);
         orderRepository.save(order);
@@ -57,34 +56,32 @@ public class OrderService {
         return order;
     }
 
+    // todo: deze beter maken
     public Order confirm(final OrderId orderId) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
         order.confirm();
         orderRepository.save(order);
         
-        // Build enriched OrderPlacedEvent and publish so restaurant is notified
         try {
             List<OrderLineItemMessage> lineItems = order.getLineItems().stream()
                     .map(li -> new OrderLineItemMessage(li.getDishId().id(), li.getUnitPrice().amount(), li.getQuantity()))
                     .collect(Collectors.toList());
 
-            BigDecimal total = lineItems.stream()
-                    .map(li -> li.unitPrice().multiply(java.math.BigDecimal.valueOf(li.quantity())))
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            Money total = order.getTotalAmount();
 
             OrderPlacedEvent event = new OrderPlacedEvent(
                     order.getOrderId().id(),
                     order.getCustomerId().customerId(),
                     order.getOwnerId().id(),
                     lineItems,
-                    total,
+                    total.amount(),
                     Instant.now()
             );
 
             orderEventPublisher.publishOrderPlaced(event);
         } catch (Exception ex) {
-            // Log but don't break order confirmation
-            System.err.println("Failed to publish OrderPlacedEvent: " + ex.getMessage());
+            log.warn("Failed to publish OrderPlacedEvent: {}", ex.getMessage());
         }
         
         return order;

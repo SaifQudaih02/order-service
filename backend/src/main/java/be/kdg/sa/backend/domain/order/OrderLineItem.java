@@ -35,6 +35,10 @@ public class OrderLineItem {
         this.quantity += quantity;
     }
 
+    public Money getTotalPrice() {
+        return unitPrice.multiply(quantity);
+    }
+
     public boolean isForProductWithPrice(DishId dishId, Money price) {
         return this.dishId.equals(dishId) && this.unitPrice.equals(price);
     }

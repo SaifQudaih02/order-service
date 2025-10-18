@@ -73,4 +73,10 @@ public class Order {
         return new ArrayList<>(lineItems);
     }
 
+    public Money getTotalAmount() {
+        return lineItems.stream()
+                .map(OrderLineItem::getTotalPrice)
+                .reduce(Money.ZERO, Money::add);
+    }
+
 }
