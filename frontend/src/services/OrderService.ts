@@ -25,7 +25,7 @@ export async function createOrder(orderRequest: CreateOrderRequest): Promise<Ord
     }
 }
 
-export async function addDishToOrder(orderId: string, dishRequest: AddDishRequest): Promise<boolean> {
+export async function addDishToOrder(orderId: string, dishRequest: AddDishRequest): Promise<{ success: boolean, error?: string }> {
     try {
         const response = await fetch(`${ORDER_URL}/${orderId}/dishes`, {
             method: 'POST',
@@ -36,10 +36,22 @@ export async function addDishToOrder(orderId: string, dishRequest: AddDishReques
             body: JSON.stringify(dishRequest)
         });
 
-        return response.ok;
+        if (response.ok) {
+            return { success: true };
+        } else {
+            let errorMsg = 'Unknown error';
+            try {
+                const errorData = await response.json();
+                errorMsg = errorData.message || JSON.stringify(errorData);
+            } catch (e) {
+                errorMsg = response.statusText;
+            }
+            console.error('Failed to add dish:', errorMsg);
+            return { success: false, error: errorMsg };
+        }
     } catch (error) {
         console.error('Error adding dish to order:', error);
-        return false;
+        return { success: false, error: String(error) };
     }
 }
 

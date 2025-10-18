@@ -6,7 +6,6 @@ export type OrderDish = {
 export type CreateOrderRequest = {
   restaurantId: string
   customerId: string
-  dishes: OrderDish[]
 }
 
 export type AddDishRequest = {
