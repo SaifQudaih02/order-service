@@ -52,7 +52,6 @@ public class OrderController {
         );
     }
 
-
     @GetMapping("/{id}")
     public ResponseEntity<OrderDto> getById(@PathVariable final UUID id) {
         final OrderId orderId = new OrderId(id);
@@ -61,14 +60,19 @@ public class OrderController {
         return ResponseEntity.ok(orderDto);
     }
 
+    @PostMapping("/{id}/place")
+    public ResponseEntity<OrderDto> place(@PathVariable("id") final UUID id) {
+        final OrderId orderId = new OrderId(id);
+        final Order order = orderService.place(orderId);
+        final OrderDto dto = OrderDto.from(order);
+        return ResponseEntity.ok(dto);
+    }
+
     @PostMapping("/{id}/confirm")
-    public ResponseEntity<OrderDto> confirm(
-            @PathVariable("id") final UUID id)
-    {
+    public ResponseEntity<OrderDto> confirm(@PathVariable("id") final UUID id) {
         final OrderId orderId = new OrderId(id);
         final Order order = orderService.confirm(orderId);
         final OrderDto dto = OrderDto.from(order);
         return ResponseEntity.ok(dto);
-
     }
 }

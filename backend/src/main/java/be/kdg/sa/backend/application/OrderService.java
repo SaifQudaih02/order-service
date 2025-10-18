@@ -17,7 +17,6 @@ import be.kdg.sa.backend.infrastructure.messaging.events.OrderLineItemMessage;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
-import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,33 +34,8 @@ public class OrderService {
 
     // todo: deze beter maken
     public Order placeOrder(final CustomerId customerId , final RestaurantId ownerId){
-        final Order order = Order.placeOrder(customerId , ownerId);
+        final Order order = Order.create(customerId , ownerId);
         orderRepository.save(order);
-        // Build enriched OrderPlacedEvent and publish so restaurant is notified
-        try {
-            List<OrderLineItemMessage> lineItems = order.getLineItems().stream()
-                    .map(li -> new OrderLineItemMessage(li.getDishId().id(), li.getUnitPrice().amount(), li.getQuantity()))
-                    .collect(Collectors.toList());
-
-            BigDecimal total = lineItems.stream()
-                    .map(li -> li.unitPrice().multiply(java.math.BigDecimal.valueOf(li.quantity())))
-                    .reduce(BigDecimal.ZERO, BigDecimal::add);
-
-            OrderPlacedEvent event = new OrderPlacedEvent(
-                    order.getOrderId().id(),
-                    customerId.customerId(),
-                    ownerId.id(),
-                    lineItems,
-                    total,
-                    Instant.now()
-            );
-
-            orderEventPublisher.publishOrderPlaced(event);
-        } catch (Exception ex) {
-            // Log but don't break order creation
-            System.err.println("Failed to publish OrderPlacedEvent: " + ex.getMessage());
-        }
-
         return order;
     }
 
@@ -76,13 +50,45 @@ public class OrderService {
         return order;
     }
 
-    public Order confirm(final OrderId orderId) {
+    public Order place(final OrderId orderId) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
-        order.confirm();
+        order.place();
         orderRepository.save(order);
         return order;
     }
 
+    public Order confirm(final OrderId orderId) {
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        order.confirm();
+        orderRepository.save(order);
+        
+        // Build enriched OrderPlacedEvent and publish so restaurant is notified
+        try {
+            List<OrderLineItemMessage> lineItems = order.getLineItems().stream()
+                    .map(li -> new OrderLineItemMessage(li.getDishId().id(), li.getUnitPrice().amount(), li.getQuantity()))
+                    .collect(Collectors.toList());
+
+            BigDecimal total = lineItems.stream()
+                    .map(li -> li.unitPrice().multiply(java.math.BigDecimal.valueOf(li.quantity())))
+                    .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+            OrderPlacedEvent event = new OrderPlacedEvent(
+                    order.getOrderId().id(),
+                    order.getCustomerId().customerId(),
+                    order.getOwnerId().id(),
+                    lineItems,
+                    total,
+                    Instant.now()
+            );
+
+            orderEventPublisher.publishOrderPlaced(event);
+        } catch (Exception ex) {
+            // Log but don't break order confirmation
+            System.err.println("Failed to publish OrderPlacedEvent: " + ex.getMessage());
+        }
+        
+        return order;
+    }
 
     public Order getById(final OrderId orderId) {
         return orderRepository.findById(orderId).orElseThrow(orderId::notFound);

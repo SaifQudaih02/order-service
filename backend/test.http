@@ -64,4 +64,16 @@ GET http://localhost:9090/api/orders/{{orderId}}
 Accept: application/json
 
 ###
+
 GET http://localhost:8080/api/menus/123e4567-e89b-12d3-a456-426614174000/dishes/9c21b2a1-0a0a-4e33-8f45-cf1f8b003001
+
+### Place first, then confirm
+POST http://localhost:9090/api/orders/{{orderId}}/place
+Accept: application/json
+
+###  Confirm directly
+POST http://localhost:9090/api/orders/{{orderId}}/confirm
+Accept: application/json
+
+
+###
