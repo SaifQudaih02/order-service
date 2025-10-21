@@ -17,7 +17,6 @@ public class OrderEventPublisher {
         this.rabbitTemplate = rabbitTemplate;
     }
 
-    @PostMapping("/publishOrderPlaced") //todo: deze url aanpassen als nodig
     public void publishOrderPlaced(OrderPlacedEvent event){
       log.info("Publishing OrderPlaced event for order: " + event.orderId());
 

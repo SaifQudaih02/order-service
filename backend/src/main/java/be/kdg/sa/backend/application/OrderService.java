@@ -91,4 +91,19 @@ public class OrderService {
         return orderRepository.findById(orderId).orElseThrow(orderId::notFound);
     }
 
+
+    public Order AcceptOrder(final OrderId orderId) {
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        // todo: Implement accept logic here
+        orderRepository.save(order);
+        return order;
+    }
+
+    public Order RejectOrder(final OrderId orderId){
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        // todo: Implement reject logic here
+        orderRepository.save(order);
+        return order;
+    }
+
 }
