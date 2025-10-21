@@ -10,6 +10,7 @@ import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
 import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import be.kdg.sa.backend.infrastructure.messaging.publishers.OrderEventPublisher;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderPlacedEvent;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderLineItemMessage;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
+@Transactional
 public class OrderService {
     private final OrderRepository orderRepository;
     private final RestaurantClient restaurantClient;
@@ -94,15 +96,17 @@ public class OrderService {
 
     public Order AcceptOrder(final OrderId orderId) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
-        // todo: Implement accept logic here
+        order.markAccepted();
         orderRepository.save(order);
+        log.info("Order {} accepted by restaurant", orderId);
         return order;
     }
 
     public Order RejectOrder(final OrderId orderId){
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
-        // todo: Implement reject logic here
+        order.markRejected();
         orderRepository.save(order);
+        log.info("Order {} rejected by restaurant", orderId);
         return order;
     }
 

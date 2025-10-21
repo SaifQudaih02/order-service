@@ -1,6 +1,7 @@
 package be.kdg.sa.backend.infrastructure.messaging.listeners;
 
 import be.kdg.sa.backend.application.OrderService;
+import be.kdg.sa.backend.domain.order.OrderId;
 import be.kdg.sa.backend.infrastructure.messaging.config.RabbitMQTopology;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderAcceptedEvent;
 import be.kdg.sa.backend.infrastructure.messaging.events.OrderReadyForPickupEvent;
@@ -24,15 +25,14 @@ public class OrderEventListener {
     public void handleOrderAccepted(OrderAcceptedEvent orderAcceptedEvent){
         log.info("Order accepted for orderId: {}", orderAcceptedEvent.orderId());
 
-        orderService.AcceptOrder(orderAcceptedEvent.orderId());
+        orderService.AcceptOrder(new OrderId(orderAcceptedEvent.orderId()));
     }
 
     @RabbitListener(queues = RabbitMQTopology.ORDER_REJECTED_QUEUE)
     public void handleOrderRejected(OrderRejectedEvent orderRejectedEvent){
         log.info("Order rejected for orderId: {}", orderRejectedEvent.orderId());
 
-        // todo - implement business logic here
-        orderService.RejectOrder(orderRejectedEvent.orderId());
+        orderService.RejectOrder(new OrderId(orderRejectedEvent.orderId()));
     }
 
     @RabbitListener(queues = RabbitMQTopology.ORDER_READY_QUEUE)
