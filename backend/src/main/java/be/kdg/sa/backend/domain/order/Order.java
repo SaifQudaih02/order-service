@@ -83,12 +83,12 @@ public class Order {
         orderStatus = OrderStatus.REJECTED;
     }
 
-//    public void markReady() {
-//        if (orderStatus != OrderStatus.ACCEPTED) {
-//            throw new IllegalStateException("Order can only be marked ready when accepted, current: " + orderStatus);
-//        }
-//        orderStatus = OrderStatus.READY;
-//    }
+    public void markReadyForPickup() {
+        if (orderStatus != OrderStatus.ACCEPTED) {
+            throw new IllegalStateException("Order can only be marked ready when accepted, current: " + orderStatus);
+        }
+        orderStatus = OrderStatus.READY_FOR_PICKUP;
+    }
 
     public List<OrderLineItem> getLineItems() {
         return new ArrayList<>(lineItems);

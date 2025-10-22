@@ -1,4 +1,4 @@
-package be.kdg.sa.backend.infrastructure.messaging.events;
+package be.kdg.sa.backend.domain.events;
 
 import org.jmolecules.ddd.annotation.ValueObject;
 

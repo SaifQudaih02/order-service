@@ -3,9 +3,9 @@ package be.kdg.sa.backend.infrastructure.messaging.listeners;
 import be.kdg.sa.backend.application.OrderService;
 import be.kdg.sa.backend.domain.order.OrderId;
 import be.kdg.sa.backend.infrastructure.messaging.config.RabbitMQTopology;
-import be.kdg.sa.backend.infrastructure.messaging.events.OrderAcceptedEvent;
-import be.kdg.sa.backend.infrastructure.messaging.events.OrderReadyForPickupEvent;
-import be.kdg.sa.backend.infrastructure.messaging.events.OrderRejectedEvent;
+import be.kdg.sa.backend.domain.events.OrderAcceptedEvent;
+import be.kdg.sa.backend.domain.events.OrderReadyForPickupEvent;
+import be.kdg.sa.backend.domain.events.OrderRejectedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -37,9 +37,8 @@ public class OrderEventListener {
 
     @RabbitListener(queues = RabbitMQTopology.ORDER_READY_QUEUE)
     public void handleOrderReadyForPickup(OrderReadyForPickupEvent orderReadyForPickupEvent){
-
         log.info("Order ready for pickup for orderId: {}", orderReadyForPickupEvent.orderId());
 
-        // todo - implement business logic here
+        orderService.MarkOrderReadyForPickup(new OrderId(orderReadyForPickupEvent.orderId()));
     }
 }

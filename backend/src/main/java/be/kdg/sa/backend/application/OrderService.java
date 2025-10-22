@@ -12,8 +12,8 @@ import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import be.kdg.sa.backend.infrastructure.messaging.publishers.OrderEventPublisher;
-import be.kdg.sa.backend.infrastructure.messaging.events.OrderPlacedEvent;
-import be.kdg.sa.backend.infrastructure.messaging.events.OrderLineItemMessage;
+import be.kdg.sa.backend.domain.events.OrderPlacedEvent;
+import be.kdg.sa.backend.domain.events.OrderLineItemMessage;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
@@ -102,11 +102,20 @@ public class OrderService {
         return order;
     }
 
+
     public Order RejectOrder(final OrderId orderId){
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
         order.markRejected();
         orderRepository.save(order);
         log.info("Order {} rejected by restaurant", orderId);
+        return order;
+    }
+
+    public Order MarkOrderReadyForPickup(final OrderId orderId) {
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        order.markReadyForPickup();
+        orderRepository.save(order);
+        log.info("Order {} marked as ready for pickup", orderId);
         return order;
     }
 

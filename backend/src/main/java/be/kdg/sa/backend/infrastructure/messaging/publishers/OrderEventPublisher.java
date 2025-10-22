@@ -1,10 +1,9 @@
 package be.kdg.sa.backend.infrastructure.messaging.publishers;
 
 import be.kdg.sa.backend.infrastructure.messaging.config.RabbitMQTopology;
-import be.kdg.sa.backend.infrastructure.messaging.events.OrderPlacedEvent;
+import be.kdg.sa.backend.domain.events.OrderPlacedEvent;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.PostMapping;
 
 import java.util.logging.Logger;
 @Component

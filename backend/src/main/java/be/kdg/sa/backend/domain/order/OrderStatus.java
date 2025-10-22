@@ -5,5 +5,6 @@ public enum OrderStatus {
     PLACED,
     CONFIRMED,
     ACCEPTED,
-    REJECTED
+    REJECTED,
+    READY_FOR_PICKUP
 }
