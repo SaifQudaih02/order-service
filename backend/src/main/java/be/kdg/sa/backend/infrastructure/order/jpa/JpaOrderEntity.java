@@ -61,10 +61,10 @@ public class JpaOrderEntity {
     public static JpaOrderEntity fromDomain(Order order) {
         JpaOrderEntity jpaOrderEntity = new JpaOrderEntity(order.getOrderId().id(), order.getOwnerId().id() , order.getCustomerId().customerId(), order.getOrderStatus());
 
-        // we vertrekken van een order object en halen daar de orderlijnen uit en zetten die om naar jpaOrderLineEntity objecten
-        List<JpaOrderLineItemEntity> jpaOrderLineEntities = order.getLineItems().stream()
-                .map(line -> JpaOrderLineItemEntity.fromDomain(line, order.getOrderId().id()))
-                .toList();
+        List<JpaOrderLineItemEntity> jpaOrderLineEntities = new ArrayList<>();
+        for (int i = 0; i < order.getLineItems().size(); i++) {
+            jpaOrderLineEntities.add(JpaOrderLineItemEntity.fromDomain(order.getLineItems().get(i), order.getOrderId().id(), i));
+        }
 
         jpaOrderEntity.setLines(jpaOrderLineEntities);
 

@@ -10,9 +10,10 @@ import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
 import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import be.kdg.sa.backend.infrastructure.messaging.publishers.OrderEventPublisher;
-import be.kdg.sa.backend.infrastructure.messaging.events.OrderPlacedEvent;
-import be.kdg.sa.backend.infrastructure.messaging.events.OrderLineItemMessage;
+import be.kdg.sa.backend.domain.events.OrderPlacedEvent;
+import be.kdg.sa.backend.domain.events.OrderLineItemMessage;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.Instant;
@@ -21,6 +22,7 @@ import java.util.stream.Collectors;
 
 @Slf4j
 @Service
+@Transactional
 public class OrderService {
     private final OrderRepository orderRepository;
     private final RestaurantClient restaurantClient;
@@ -89,6 +91,32 @@ public class OrderService {
 
     public Order getById(final OrderId orderId) {
         return orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+    }
+
+
+    public Order AcceptOrder(final OrderId orderId) {
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        order.markAccepted();
+        orderRepository.save(order);
+        log.info("Order {} accepted by restaurant", orderId);
+        return order;
+    }
+
+
+    public Order RejectOrder(final OrderId orderId){
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        order.markRejected();
+        orderRepository.save(order);
+        log.info("Order {} rejected by restaurant", orderId);
+        return order;
+    }
+
+    public Order MarkOrderReadyForPickup(final OrderId orderId) {
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        order.markReadyForPickup();
+        orderRepository.save(order);
+        log.info("Order {} marked as ready for pickup", orderId);
+        return order;
     }
 
 }

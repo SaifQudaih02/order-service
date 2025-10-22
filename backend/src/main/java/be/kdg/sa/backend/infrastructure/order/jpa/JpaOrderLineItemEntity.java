@@ -19,16 +19,20 @@ public class JpaOrderLineItemEntity {
     @Column(nullable = false)
     private int quantity;
 
+    @Column(name = "position", nullable = false)
+    private int position;
+
     @MapsId("orderId") // This tells JPA to use the orderId from JpaOrderLineId as the foreign key
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private JpaOrderEntity order;
 
     protected JpaOrderLineItemEntity() {} // for JPA
 
-    public JpaOrderLineItemEntity(UUID orderId, UUID productId, BigDecimal price, int quantity) {
+    public JpaOrderLineItemEntity(UUID orderId, UUID productId, BigDecimal price, int quantity, int position) {
         this.id = new JpaOrderLineId(orderId, productId);
         this.price = price;
         this.quantity = quantity;
+        this.position = position;
     }
 
     public JpaOrderLineId getId() {
@@ -43,6 +47,10 @@ public class JpaOrderLineItemEntity {
         return quantity;
     }
 
+    public int getPosition() {
+        return position;
+    }
+
     public JpaOrderEntity getOrder() {
         return order;
     }
@@ -51,12 +59,13 @@ public class JpaOrderLineItemEntity {
         this.order = order;
     }
 
-    static JpaOrderLineItemEntity fromDomain(OrderLineItem orderLineItem, UUID orderId) {
+    static JpaOrderLineItemEntity fromDomain(OrderLineItem orderLineItem, UUID orderId, int position) {
         return new JpaOrderLineItemEntity(
                 orderId,
                 orderLineItem.getDishId().id(),
                 orderLineItem.getUnitPrice().amount(),
-                orderLineItem.getQuantity()
+                orderLineItem.getQuantity(),
+                position
         );
     }
 }

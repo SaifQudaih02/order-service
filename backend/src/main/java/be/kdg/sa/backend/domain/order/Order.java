@@ -69,6 +69,27 @@ public class Order {
         orderStatus = OrderStatus.CONFIRMED;
     }
 
+    public void markAccepted() {
+        if (orderStatus != OrderStatus.CONFIRMED) {
+            throw new IllegalStateException("Order can only be accepted when confirmed, current: " + orderStatus);
+        }
+        orderStatus = OrderStatus.ACCEPTED;
+    }
+
+    public void markRejected() {
+        if (orderStatus != OrderStatus.CONFIRMED) {
+            throw new IllegalStateException("Order can only be rejected when confirmed, current: " + orderStatus);
+        }
+        orderStatus = OrderStatus.REJECTED;
+    }
+
+    public void markReadyForPickup() {
+        if (orderStatus != OrderStatus.ACCEPTED) {
+            throw new IllegalStateException("Order can only be marked ready when accepted, current: " + orderStatus);
+        }
+        orderStatus = OrderStatus.READY_FOR_PICKUP;
+    }
+
     public List<OrderLineItem> getLineItems() {
         return new ArrayList<>(lineItems);
     }
