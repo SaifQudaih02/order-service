@@ -3,6 +3,9 @@ package be.kdg.sa.backend.domain.order;
 import be.kdg.sa.backend.domain.Money;
 import be.kdg.sa.backend.domain.restaurant.DishId;
 import org.jmolecules.ddd.annotation.Entity;
+import org.springframework.util.Assert;
+
+import java.math.BigDecimal;
 
 
 @Entity
@@ -12,6 +15,12 @@ public class OrderLineItem {
     private int quantity;
 
     public OrderLineItem(final DishId dishId, final Money price, final int quantity) {
+        Assert.notNull(dishId, "dish Id cannot be null");
+        validateQuantityMustBeLargerThanZero(quantity);
+        if (price.amount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Price cannot be negative or zero");
+        }
+
         this.dishId = dishId;
         this.unitPrice = price;
         this.quantity = quantity;
