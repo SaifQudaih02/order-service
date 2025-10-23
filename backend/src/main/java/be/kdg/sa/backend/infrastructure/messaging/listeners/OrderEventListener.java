@@ -30,9 +30,11 @@ public class OrderEventListener {
 
     @RabbitListener(queues = RabbitMQTopology.ORDER_REJECTED_QUEUE)
     public void handleOrderRejected(OrderRejectedEvent orderRejectedEvent){
-        log.info("Order rejected for orderId: {}", orderRejectedEvent.orderId());
+        log.info("Order rejected for orderId: {} with reason: {}", 
+                 orderRejectedEvent.orderId(), 
+                 orderRejectedEvent.reason());
 
-        orderService.RejectOrder(new OrderId(orderRejectedEvent.orderId()));
+        orderService.RejectOrder(new OrderId(orderRejectedEvent.orderId()), orderRejectedEvent.reason());
     }
 
     @RabbitListener(queues = RabbitMQTopology.ORDER_READY_QUEUE)

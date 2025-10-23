@@ -10,12 +10,25 @@ import java.util.List;
 import java.util.UUID;
 
 @ValueObject
-public record OrderDto(UUID id, UUID ownerId,  UUID customerId, OrderStatus state, List<OrderLineDto> lines) {
-
-
-    public static OrderDto from(final Order order){
-        return new OrderDto(order.getOrderId().id(), order.getOwnerId().id() , order.getCustomerId().customerId(),
-                order.getOrderStatus() , order.getLineItems().stream().map(OrderLineDto::from).toList());
+public record OrderDto(
+    UUID id,
+    UUID ownerId,
+    UUID customerId,
+    OrderStatus state,
+    String rejectionReason,
+    List<OrderLineDto> lines
+) {
+    public static OrderDto from(Order order) {
+        return new OrderDto(
+            order.getOrderId().id(),
+            order.getOwnerId().id(),
+            order.getCustomerId().customerId(),
+            order.getOrderStatus(),
+            order.getRejectionReason(),
+            order.getLineItems().stream()
+                .map(OrderLineDto::from)
+                .toList()
+        );
     }
 
     public record OrderLineDto(UUID dishId, BigDecimal price , int quantity){

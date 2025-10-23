@@ -29,6 +29,9 @@ public class JpaOrderEntity {
     @Column(nullable = false)
     private OrderStatus orderStatus;
 
+    @Column(name = "rejection_reason")
+    private String rejectionReason;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private List<JpaOrderLineItemEntity> lineItems = new ArrayList<>();
 
@@ -60,6 +63,7 @@ public class JpaOrderEntity {
 
     public static JpaOrderEntity fromDomain(Order order) {
         JpaOrderEntity jpaOrderEntity = new JpaOrderEntity(order.getOrderId().id(), order.getOwnerId().id() , order.getCustomerId().customerId(), order.getOrderStatus());
+        jpaOrderEntity.rejectionReason = order.getRejectionReason();
 
         List<JpaOrderLineItemEntity> jpaOrderLineEntities = new ArrayList<>();
         for (int i = 0; i < order.getLineItems().size(); i++) {
@@ -73,7 +77,18 @@ public class JpaOrderEntity {
 
     public Order toDomain() {
         Order order = new Order(new OrderId(orderId),new RestaurantId(ownerId),new CustomerId(customerId), orderStatus);
-
+        
+        if (rejectionReason != null && !rejectionReason.isEmpty()) {
+            // Set rejection reason via reflection or add setter in domain
+            try {
+                var field = Order.class.getDeclaredField("rejectionReason");
+                field.setAccessible(true);
+                field.set(order, rejectionReason);
+            } catch (Exception e) {
+                // Log error
+            }
+        }
+        
         lineItems.forEach(line -> order.addDish(
                 new DishId(line.getId().getDishId()),
                 new Money(line.getPrice()),

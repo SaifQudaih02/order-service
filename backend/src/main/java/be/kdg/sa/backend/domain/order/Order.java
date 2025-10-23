@@ -21,6 +21,7 @@ public class Order {
     private final RestaurantId ownerId;
     private final CustomerId customerId;
     private OrderStatus orderStatus;
+    private String rejectionReason;
     private final List<OrderLineItem> lineItems = new ArrayList<>();  // we beschouwen dit als basket
 
     public Order(OrderId orderId, RestaurantId ownerId, CustomerId customerId, OrderStatus orderStatus) {
@@ -76,11 +77,12 @@ public class Order {
         orderStatus = OrderStatus.ACCEPTED;
     }
 
-    public void markRejected() {
+    public void markRejected(String reason) {
         if (orderStatus != OrderStatus.CONFIRMED) {
             throw new IllegalStateException("Order can only be rejected when confirmed, current: " + orderStatus);
         }
-        orderStatus = OrderStatus.REJECTED;
+        this.orderStatus = OrderStatus.REJECTED;
+        this.rejectionReason = reason;
     }
 
     public void markReadyForPickup() {

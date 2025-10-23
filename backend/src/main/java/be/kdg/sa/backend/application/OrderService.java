@@ -102,12 +102,12 @@ public class OrderService {
         return order;
     }
 
-
-    public Order RejectOrder(final OrderId orderId){
+    @Transactional
+    public Order RejectOrder(final OrderId orderId, String reason) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
-        order.markRejected();
+        order.markRejected(reason != null ? reason : "No reason provided");
         orderRepository.save(order);
-        log.info("Order {} rejected by restaurant", orderId);
+        log.info("Order {} rejected by restaurant: {}", orderId, reason);
         return order;
     }
 

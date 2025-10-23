@@ -20,4 +20,5 @@ export type Order = {
   dishes: OrderDish[]
   status?: string
   createdAt?: string
+  rejectionReason?: string
 }
