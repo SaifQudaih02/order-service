@@ -153,4 +153,150 @@ public class OrderTest {
         // Act & Assert
         assertThrows(IllegalStateException.class, order::confirm);
     }
+
+    @Test
+    void shouldPlaceOrder() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 2);
+
+        // Act
+        order.place();
+
+        // Assert
+        assertThat(order.getOrderStatus()).isEqualTo(OrderStatus.PLACED);
+    }
+
+    @Test
+    void shouldNotPlaceEmptyOrder() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, order::place);
+    }
+
+    @Test
+    void shouldNotPlaceAlreadyPlacedOrder() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
+        order.place();
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, order::place);
+    }
+
+    @Test
+    void shouldAcceptConfirmedOrder() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
+        order.place();
+        order.confirm();
+
+        // Act
+        order.markAccepted();
+
+        // Assert
+        assertThat(order.getOrderStatus()).isEqualTo(OrderStatus.ACCEPTED);
+    }
+
+    @Test
+    void shouldNotAcceptNonConfirmedOrder() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
+        order.place();
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, order::markAccepted);
+    }
+
+    @Test
+    void shouldRejectConfirmedOrder() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
+        order.place();
+        order.confirm();
+
+        // Act
+        order.markRejected();
+
+        // Assert
+        assertThat(order.getOrderStatus()).isEqualTo(OrderStatus.REJECTED);
+    }
+
+    @Test
+    void shouldNotRejectNonConfirmedOrder() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, order::markRejected);
+    }
+
+    @Test
+    void shouldMarkAcceptedOrderAsReady() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
+        order.place();
+        order.confirm();
+        order.markAccepted();
+
+        // Act
+        order.markReadyForPickup();
+
+        // Assert
+        assertThat(order.getOrderStatus()).isEqualTo(OrderStatus.READY_FOR_PICKUP);
+    }
+
+    @Test
+    void shouldNotMarkNonAcceptedOrderAsReady() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
+        order.place();
+        order.confirm();
+
+        // Act & Assert
+        assertThrows(IllegalStateException.class, order::markReadyForPickup);
+    }
+
+    @Test
+    void shouldCalculateTotalAmount() {
+        // Arrange
+        final CustomerId customerId = new CustomerId(UUID.randomUUID());
+        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        final Order order = Order.create(customerId, restaurantId);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 2);
+        order.addDish(new DishId(UUID.randomUUID()), Money.of(5), 3);
+
+        // Act
+        Money total = order.getTotalAmount();
+
+        // Assert
+        assertThat(total).isEqualTo(Money.of(35)); // (10*2) + (5*3) = 35
+    }
 }
