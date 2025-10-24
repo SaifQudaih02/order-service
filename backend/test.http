@@ -38,7 +38,7 @@ Content-Type: application/json
 %}
 
 ### Step 2: Add first dish to the order
-POST http://localhost:9090/api/orders/{{orderId}}/dishes
+POST http://localhost:9090/api/orders/ee4725fd-759c-468d-b880-7df2b7f5a47a/dishes
 Content-Type: application/json
 Accept: application/json
 

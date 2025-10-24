@@ -94,7 +94,7 @@ public class OrderService {
     }
 
 
-    public Order AcceptOrder(final OrderId orderId) {
+    public Order acceptOrder(final OrderId orderId) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
         order.markAccepted();
         orderRepository.save(order);
@@ -103,7 +103,7 @@ public class OrderService {
     }
 
     @Transactional
-    public Order RejectOrder(final OrderId orderId, String reason) {
+    public Order rejectOrder(final OrderId orderId, String reason) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
         order.markRejected(reason != null ? reason : "No reason provided");
         orderRepository.save(order);
@@ -111,7 +111,7 @@ public class OrderService {
         return order;
     }
 
-    public Order MarkOrderReadyForPickup(final OrderId orderId) {
+    public Order markOrderReadyForPickup(final OrderId orderId) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
         order.markReadyForPickup();
         orderRepository.save(order);

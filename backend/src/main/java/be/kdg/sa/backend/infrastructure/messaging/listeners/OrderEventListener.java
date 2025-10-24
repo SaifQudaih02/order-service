@@ -25,7 +25,7 @@ public class OrderEventListener {
     public void handleOrderAccepted(OrderAcceptedEvent orderAcceptedEvent){
         log.info("Order accepted for orderId: {}", orderAcceptedEvent.orderId());
 
-        orderService.AcceptOrder(new OrderId(orderAcceptedEvent.orderId()));
+        orderService.acceptOrder(new OrderId(orderAcceptedEvent.orderId()));
     }
 
     @RabbitListener(queues = RabbitMQTopology.ORDER_REJECTED_QUEUE)
@@ -34,13 +34,13 @@ public class OrderEventListener {
                  orderRejectedEvent.orderId(), 
                  orderRejectedEvent.reason());
 
-        orderService.RejectOrder(new OrderId(orderRejectedEvent.orderId()), orderRejectedEvent.reason());
+        orderService.rejectOrder(new OrderId(orderRejectedEvent.orderId()), orderRejectedEvent.reason());
     }
 
     @RabbitListener(queues = RabbitMQTopology.ORDER_READY_QUEUE)
     public void handleOrderReadyForPickup(OrderReadyForPickupEvent orderReadyForPickupEvent){
         log.info("Order ready for pickup for orderId: {}", orderReadyForPickupEvent.orderId());
 
-        orderService.MarkOrderReadyForPickup(new OrderId(orderReadyForPickupEvent.orderId()));
+        orderService.markOrderReadyForPickup(new OrderId(orderReadyForPickupEvent.orderId()));
     }
 }

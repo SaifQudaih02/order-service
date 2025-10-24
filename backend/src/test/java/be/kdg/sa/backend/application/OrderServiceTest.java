@@ -182,7 +182,7 @@ public class OrderServiceTest {
         given(orderRepository.findById(orderId)).willReturn(Optional.of(order));
 
         // Act
-        Order result = sut.AcceptOrder(orderId);
+        Order result = sut.acceptOrder(orderId);
 
         // Assert
         assertThat(result.getOrderStatus()).isEqualTo(be.kdg.sa.backend.domain.order.OrderStatus.ACCEPTED);
@@ -196,7 +196,7 @@ public class OrderServiceTest {
         given(orderRepository.findById(orderId)).willReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.AcceptOrder(orderId));
+        assertThrows(NotFoundException.class, () -> sut.acceptOrder(orderId));
     }
 
     @Test
@@ -213,7 +213,7 @@ public class OrderServiceTest {
         given(orderRepository.findById(orderId)).willReturn(Optional.of(order));
 
         // Act
-        Order result = sut.RejectOrder(orderId);
+        Order result = sut.rejectOrder(orderId," ");
 
         // Assert
         assertThat(result.getOrderStatus()).isEqualTo(be.kdg.sa.backend.domain.order.OrderStatus.REJECTED);
@@ -227,7 +227,7 @@ public class OrderServiceTest {
         given(orderRepository.findById(orderId)).willReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.RejectOrder(orderId));
+        assertThrows(NotFoundException.class, () -> sut.rejectOrder(orderId, " "));
     }
 
     @Test
@@ -245,7 +245,7 @@ public class OrderServiceTest {
         given(orderRepository.findById(orderId)).willReturn(Optional.of(order));
 
         // Act
-        Order result = sut.MarkOrderReadyForPickup(orderId);
+        Order result = sut.markOrderReadyForPickup(orderId);
 
         // Assert
         assertThat(result.getOrderStatus()).isEqualTo(be.kdg.sa.backend.domain.order.OrderStatus.READY_FOR_PICKUP);
@@ -259,7 +259,7 @@ public class OrderServiceTest {
         given(orderRepository.findById(orderId)).willReturn(Optional.empty());
 
         // Act & Assert
-        assertThrows(NotFoundException.class, () -> sut.MarkOrderReadyForPickup(orderId));
+        assertThrows(NotFoundException.class, () -> sut.markOrderReadyForPickup(orderId));
     }
 
     @Test
