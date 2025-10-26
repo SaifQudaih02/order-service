@@ -4,8 +4,10 @@ import be.kdg.sa.backend.domain.order.Order;
 import be.kdg.sa.backend.domain.order.OrderId;
 import be.kdg.sa.backend.domain.order.OrderRepository;
 import com.stripe.exception.StripeException;
-import com.stripe.model.PaymentIntent;
-import com.stripe.param.PaymentIntentCreateParams;
+import com.stripe.model.checkout.Session;
+import com.stripe.param.checkout.SessionCreateParams;
+import org.springframework.beans.factory.annotation.Value;
+
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,38 +18,49 @@ import org.springframework.transaction.annotation.Transactional;
 public class PaymentService {
     private final OrderRepository orderRepository;
 
+    @Value("${frontend.base-url}")
+    private String frontendBaseUrl;
+
     public PaymentService(OrderRepository orderRepository) {
         this.orderRepository = orderRepository;
     }
 
-    public PaymentIntent createPaymentIntent(OrderId orderId) throws StripeException {
+    public Session createCheckoutSession(OrderId orderId) throws StripeException {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(orderId::notFound);
 
-        // Convert to cents (Stripe uses smallest currency unit)
         long amountInCents = order.getTotalAmount().amount().movePointRight(2).longValue();
 
-        PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
-                .setAmount(amountInCents)
-                .setCurrency("eur")
-                .setAutomaticPaymentMethods( // Hiermee kan Stripe automatisch alle beschikbare betaalmethoden voor de regio activeren
-                        PaymentIntentCreateParams.AutomaticPaymentMethods.builder()
-                                .setEnabled(true)
+        log.info("Creating checkout session for order {} with amount {} cents", orderId, amountInCents);
+
+        SessionCreateParams params = SessionCreateParams.builder()
+                .setMode(SessionCreateParams.Mode.PAYMENT)
+                .setSuccessUrl(frontendBaseUrl + "/payment/success?session_id={CHECKOUT_SESSION_ID}")
+                .setCancelUrl(frontendBaseUrl + "/payment/cancel")
+                .addLineItem(
+                        SessionCreateParams.LineItem.builder()
+                                .setPriceData(
+                                        SessionCreateParams.LineItem.PriceData.builder()
+                                                .setCurrency("eur")
+                                                .setUnitAmount(amountInCents)
+                                                .setProductData(
+                                                        SessionCreateParams.LineItem.PriceData.ProductData.builder()
+                                                                .setName("Order #" + orderId.id().toString().substring(0, 10))
+                                                                .setDescription("Total order amount")
+                                                                .build()
+                                                )
+                                                .build()
+                                )
+                                .setQuantity(1L)
                                 .build()
                 )
                 .putMetadata("orderId", orderId.id().toString())
-                .putMetadata("customerId", order.getCustomerId().customerId().toString()) //orderId en customerId zijn opgeslagen in de PaymentIntent.
+                .putMetadata("customerId", order.getCustomerId().customerId().toString())
                 .build();
 
-        PaymentIntent paymentIntent = PaymentIntent.create(params);
-        log.info("Created payment intent {} for order {}", paymentIntent.getId(), orderId);
-        
-        return paymentIntent;
-    }
+        Session session = Session.create(params);
+        log.info("Created checkout session {} with URL: {}", session.getId(), session.getUrl());
 
-    public PaymentIntent confirmPayment(String paymentIntentId) throws StripeException {
-        PaymentIntent paymentIntent = PaymentIntent.retrieve(paymentIntentId);
-        log.info("Payment intent {} status: {}", paymentIntentId, paymentIntent.getStatus());
-        return paymentIntent;
+        return session;
     }
 }
