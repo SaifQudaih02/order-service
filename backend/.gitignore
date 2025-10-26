@@ -37,4 +37,4 @@ out/
 .vscode/
 
 ### env
-.env
+/stripe_key.env
