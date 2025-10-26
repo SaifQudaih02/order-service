@@ -44,6 +44,9 @@ dependencies {
 
     implementation("org.jspecify:jspecify:1.0.0")
 
+    implementation("com.stripe:stripe-java:24.10.0")
+
+
 }
 
 tasks.withType<Test> {

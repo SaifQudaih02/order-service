@@ -38,7 +38,7 @@ Content-Type: application/json
 %}
 
 ### Step 2: Add first dish to the order
-POST http://localhost:9090/api/orders/ee4725fd-759c-468d-b880-7df2b7f5a47a/dishes
+POST http://localhost:9090/api/orders/{{orderId}}/dishes
 Content-Type: application/json
 Accept: application/json
 
@@ -64,7 +64,6 @@ GET http://localhost:9090/api/orders/{{orderId}}
 Accept: application/json
 
 ###
-
 GET http://localhost:8080/api/menus/123e4567-e89b-12d3-a456-426614174000/dishes/9c21b2a1-0a0a-4e33-8f45-cf1f8b003001
 
 ### Place first, then confirm
@@ -74,6 +73,3 @@ Accept: application/json
 ###  Confirm directly
 POST http://localhost:9090/api/orders/{{orderId}}/confirm
 Accept: application/json
-
-
-###
