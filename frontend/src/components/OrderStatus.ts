@@ -13,5 +13,5 @@ export function renderOrderStatus(order: Order): string {
         `;
     }
     
-    return `<div class="order-status">${order.state}</div>`;
+    return `<div class="order-status">${order.status}</div>`;
 }

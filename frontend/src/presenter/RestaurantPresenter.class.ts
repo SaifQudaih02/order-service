@@ -1,4 +1,4 @@
- import { getRestaurants, getRestaurantMenu } from '../services/RestaurantService'
+import { getRestaurants, getRestaurantMenu } from '../services/RestaurantService'
 import { CartManager } from './cartManager'
 import { OrderManager } from './orderManager'
 import {
@@ -13,9 +13,12 @@ import {
   renderMenuErrorState,
   updateCartSummary,
   attachQuantityControlHandlers,
-  attachCartControlHandlers
+  attachCartControlHandlers,
+  showCheckoutLoading,
+  showCheckoutError
 } from './menuView'
 import page from 'page'
+import { createCheckoutSession, redirectToCheckout } from '../services/PaymentService'
 
 const DEFAULT_CUSTOMER_ID = "550e8400-e29b-41d4-a716-446655449999"
 
@@ -125,7 +128,7 @@ export class RestaurantPresenter {
     attachQuantityControlHandlers(menuView, this.cart, () => this.handleCartUpdate(menuView))
     
     const createOrderBtn = menuView.querySelector('#create-order-btn')
-    createOrderBtn?.addEventListener('click', () => this.handleCreateOrder(menuView))
+    createOrderBtn?.addEventListener('click', () => this.handleCheckout(menuView)) // Changed!
     
     this.handleCartUpdate(menuView)
   }
@@ -135,36 +138,44 @@ export class RestaurantPresenter {
     attachCartControlHandlers(menuView, this.cart, () => this.handleCartUpdate(menuView))
   }
 
-  private async handleCreateOrder(menuView: HTMLElement): Promise<void> {
+  private async handleCheckout(menuView: HTMLElement): Promise<void> {
     if (!this.currentRestaurantId || this.cart.isEmpty()) {
       alert('Please add items to your order first.')
       return
     }
 
     const createOrderBtn = menuView.querySelector('#create-order-btn') as HTMLButtonElement
-    createOrderBtn.disabled = true
-    createOrderBtn.textContent = 'Creating Order...'
-
+    
     try {
+      showCheckoutLoading(createOrderBtn)
+      
+      console.log('🔵 Step 1: Creating order...')
+      
+      // 1. Create order from cart
       const order = await this.orderManager.createOrderFromCart(
         this.currentRestaurantId,
         DEFAULT_CUSTOMER_ID,
         this.cart
       )
-
-      alert(`Order created successfully! Order ID: ${order.id}`)
       
-      this.cart.clear()
-      if (this.currentRestaurantId) {
-        await this.showRestaurantMenu(this.currentRestaurantId)
-      }
-
+      console.log('✅ Step 1 complete - Order ID:', order.id)
+      
+      // 2. Create Stripe checkout session
+      console.log('🔵 Step 2: Creating checkout session...')
+      const checkoutSession = await createCheckoutSession(order.id)
+      
+      console.log('✅ Step 2 complete - Session:', checkoutSession.sessionId)
+      
+      // 3. Redirect to Stripe Checkout
+      console.log('🔵 Step 3: Redirecting to Stripe...')
+      redirectToCheckout(checkoutSession.url)
+      
     } catch (error: any) {
-      console.error('Error creating order:', error)
-      alert(error.message || 'Failed to create order. Please try again.')
-    } finally {
-      createOrderBtn.disabled = false
-      createOrderBtn.textContent = 'Create Order'
+      console.error('❌ Checkout failed:', error)
+      showCheckoutError(
+        createOrderBtn, 
+        error.message || 'Failed to process checkout'
+      )
     }
   }
 

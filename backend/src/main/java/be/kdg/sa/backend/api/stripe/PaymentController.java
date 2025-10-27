@@ -11,9 +11,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
+
 @Slf4j
 @RestController
 @RequestMapping("/api/payments")
+@CrossOrigin(origins = "http://localhost:5173")
 public class PaymentController {
     private final PaymentService paymentService;
 
@@ -39,4 +42,6 @@ public class PaymentController {
             return ResponseEntity.internalServerError().build();
         }
     }
+
+    // success and cancel endpoints can be handled on the frontend
 }

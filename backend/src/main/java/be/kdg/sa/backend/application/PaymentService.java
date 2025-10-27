@@ -38,7 +38,7 @@ public class PaymentService {
                 .setSuccessUrl(frontendBaseUrl + "/payment/success?session_id={CHECKOUT_SESSION_ID}")
                 .setCancelUrl(frontendBaseUrl + "/payment/cancel")
                 .addLineItem(
-                        SessionCreateParams.LineItem.builder()
+                        SessionCreateParams.LineItem.builder() // line item bevat alles over de price
                                 .setPriceData(
                                         SessionCreateParams.LineItem.PriceData.builder()
                                                 .setCurrency("eur")
