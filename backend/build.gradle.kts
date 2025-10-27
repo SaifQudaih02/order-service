@@ -46,6 +46,7 @@ dependencies {
     implementation("org.jspecify:jspecify:1.0.0")
 
     implementation("com.stripe:stripe-java:24.10.0")
+    implementation("com.google.code.gson:gson:2.10.1")
 
 
     testImplementation("org.springframework.security:spring-security-test")

@@ -160,13 +160,20 @@ export class RestaurantPresenter {
       
       console.log('✅ Step 1 complete - Order ID:', order.id)
       
-      // 2. Create Stripe checkout session
+      // Store orderId in sessionStorage for later confirmation
+      sessionStorage.setItem('lastOrderId', order.id)
+      
+      // 2. Place the order (DRAFT -> PLACED)
+      console.log('🔵 Step 1.5: Placing order...')
+      await this.placeOrder(order.id)
+      
+      // 3. Create Stripe checkout session
       console.log('🔵 Step 2: Creating checkout session...')
       const checkoutSession = await createCheckoutSession(order.id)
       
       console.log('✅ Step 2 complete - Session:', checkoutSession.sessionId)
       
-      // 3. Redirect to Stripe Checkout
+      // 4. Redirect to Stripe Checkout
       console.log('🔵 Step 3: Redirecting to Stripe...')
       redirectToCheckout(checkoutSession.url)
       
@@ -177,6 +184,19 @@ export class RestaurantPresenter {
         error.message || 'Failed to process checkout'
       )
     }
+  }
+
+  private async placeOrder(orderId: string): Promise<void> {
+    const placeResponse = await fetch(`http://localhost:9090/api/orders/${orderId}/place`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    })
+    
+    if (!placeResponse.ok) {
+      throw new Error('Failed to place order')
+    }
+    
+    console.log('✅ Order placed (status: PLACED)')
   }
 
   resetState(): void {
