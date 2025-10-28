@@ -190,11 +190,12 @@ export class RestaurantPresenter {
       console.log('🔵 Step 1: Creating order with customer data...')
       console.log('Customer:', customerData)
 
-      // 1. Create order from cart
+      // 1. Create order from cart WITH customer data
       const order = await this.orderManager.createOrderFromCart(
         this.currentRestaurantId,
         DEFAULT_CUSTOMER_ID,
-        this.cart
+        this.cart,
+        customerData // Pass customer data here!
       )
 
       console.log('✅ Step 1 complete - Order ID:', order.id)
