@@ -1,7 +1,7 @@
-import { Order } from '../domain/Order';
+import type { Order } from '../domain/Order';
 
 export function renderOrderStatus(order: Order): string {
-    if (order.state === 'REJECTED' && order.rejectionReason) {
+    if (order.status === 'REJECTED' && order.rejectionReason) {
         return `
             <div class="order-status rejected">
                 <h3>Order Rejected</h3>
@@ -13,5 +13,5 @@ export function renderOrderStatus(order: Order): string {
         `;
     }
     
-    return `<div class="order-status">${order.status}</div>`;
+    return `<div class="order-status">${order.status || 'Unknown'}</div>`;
 }

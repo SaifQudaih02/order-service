@@ -1,8 +1,25 @@
 export function renderPaymentSuccess(sessionId: string): string {
+  const customerDataJson = sessionStorage.getItem('customerData')
+  const customerData = customerDataJson ? JSON.parse(customerDataJson) : null
+
   return `
     <div class="payment-result success">
       <h1>✅ Payment Successful!</h1>
-      <p>Your order has been confirmed.</p>
+      <p>Your order has been confirmed and will be delivered to:</p>
+      
+      ${customerData ? `
+        <div class="customer-info">
+          <h3>📋 Order Details</h3>
+          <p><strong>Name:</strong> ${customerData.name}</p>
+          <p><strong>Email:</strong> ${customerData.email}</p>
+          <p><strong>Delivery Address:</strong><br/>
+            ${customerData.street} ${customerData.number}<br/>
+            ${customerData.postalCode} ${customerData.city}<br/>
+            ${customerData.country}
+          </p>
+        </div>
+      ` : ''}
+      
       <p class="session-id">Session ID: ${sessionId}</p>
       <div id="confirmation-status">Confirming your order...</div>
       <button id="back-home" class="btn-primary">Back to Restaurants</button>
@@ -19,14 +36,13 @@ export function attachSuccessHandlers(container: HTMLElement): void {
   }
   
   // Auto-confirm order after successful payment
-  confirmOrderFromSession()
+  void confirmOrderFromSession()
 }
 
 async function confirmOrderFromSession(): Promise<void> {
   const statusDiv = document.querySelector('#confirmation-status')
   
   try {
-    // Get session_id from URL
     const params = new URLSearchParams(window.location.search)
     const sessionId = params.get('session_id')
     
@@ -37,7 +53,6 @@ async function confirmOrderFromSession(): Promise<void> {
     
     console.log('🔵 Confirming order for session:', sessionId)
     
-    // Call webhook endpoint to confirm order
     const response = await fetch('http://localhost:9090/api/payments/webhook', {
       method: 'POST',
       headers: {
@@ -60,7 +75,7 @@ async function confirmOrderFromSession(): Promise<void> {
       console.log('✅ Order confirmed!')
       if (statusDiv) {
         statusDiv.textContent = '✅ Order confirmed successfully!'
-        statusDiv.style.color = '#4ade80'
+        statusDiv.setAttribute('style', 'color: #4ade80')
       }
     } else {
       throw new Error('Failed to confirm order')
@@ -70,12 +85,11 @@ async function confirmOrderFromSession(): Promise<void> {
     console.error('❌ Failed to confirm order:', error)
     if (statusDiv) {
       statusDiv.textContent = '⚠️ Order confirmation pending...'
-      statusDiv.style.color = '#f59e0b'
+      statusDiv.setAttribute('style', 'color: #f59e0b')
     }
   }
 }
 
 function getOrderIdFromSessionStorage(): string {
-  // We need to store orderId in sessionStorage before redirect
   return sessionStorage.getItem('lastOrderId') || ''
 }

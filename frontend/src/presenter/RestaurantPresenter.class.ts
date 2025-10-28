@@ -13,12 +13,11 @@ import {
   renderMenuErrorState,
   updateCartSummary,
   attachQuantityControlHandlers,
-  attachCartControlHandlers,
-  showCheckoutLoading,
-  showCheckoutError
+  attachCartControlHandlers
 } from './menuView'
 import page from 'page'
 import { createCheckoutSession, redirectToCheckout } from '../services/PaymentService'
+import { renderCheckoutForm, attachCheckoutFormHandlers, type CheckoutFormData } from '../pages/CheckoutForm'
 
 const DEFAULT_CUSTOMER_ID = "550e8400-e29b-41d4-a716-446655449999"
 
@@ -128,7 +127,7 @@ export class RestaurantPresenter {
     attachQuantityControlHandlers(menuView, this.cart, () => this.handleCartUpdate(menuView))
     
     const createOrderBtn = menuView.querySelector('#create-order-btn')
-    createOrderBtn?.addEventListener('click', () => this.handleCheckout(menuView)) // Changed!
+    createOrderBtn?.addEventListener('click', () => this.handleCheckout())
     
     this.handleCartUpdate(menuView)
   }
@@ -138,51 +137,93 @@ export class RestaurantPresenter {
     attachCartControlHandlers(menuView, this.cart, () => this.handleCartUpdate(menuView))
   }
 
-  private async handleCheckout(menuView: HTMLElement): Promise<void> {
+  private async handleCheckout(): Promise<void> {
     if (!this.currentRestaurantId || this.cart.isEmpty()) {
       alert('Please add items to your order first.')
       return
     }
 
-    const createOrderBtn = menuView.querySelector('#create-order-btn') as HTMLButtonElement
+    // Show checkout form instead of direct redirect
+    this.showCheckoutForm()
+  }
+
+  private showCheckoutForm(): void {
+    const viewContainer = this.getViewContainer()
+
+    viewContainer.innerHTML = `
+      <div class="menu-navigation">
+        <button id="back-to-menu" class="back-btn">← Back to Menu</button>
+      </div>
+      ${renderCheckoutForm()}
+    `
+
+    const backBtn = viewContainer.querySelector('#back-to-menu')
+    backBtn?.addEventListener('click', () => {
+      // Go back to restaurant menu
+      if (this.currentRestaurantId) {
+        this.showRestaurantMenu(this.currentRestaurantId)
+      }
+    })
+
+    attachCheckoutFormHandlers(
+      viewContainer,
+      (data) => this.processCheckout(data),
+      () => {
+        if (this.currentRestaurantId) {
+          this.showRestaurantMenu(this.currentRestaurantId)
+        }
+      }
+    )
+  }
+
+  private async processCheckout(customerData: CheckoutFormData): Promise<void> {
+    if (!this.currentRestaurantId) return
+
+    const submitBtn = document.querySelector('#submit-checkout') as HTMLButtonElement
     
     try {
-      showCheckoutLoading(createOrderBtn)
-      
-      console.log('🔵 Step 1: Creating order...')
-      
+      if (submitBtn) {
+        submitBtn.disabled = true
+        submitBtn.textContent = 'Processing...'
+      }
+
+      console.log('🔵 Step 1: Creating order with customer data...')
+      console.log('Customer:', customerData)
+
       // 1. Create order from cart
       const order = await this.orderManager.createOrderFromCart(
         this.currentRestaurantId,
         DEFAULT_CUSTOMER_ID,
         this.cart
       )
-      
+
       console.log('✅ Step 1 complete - Order ID:', order.id)
-      
-      // Store orderId in sessionStorage for later confirmation
+
+      // Store customer data and orderId
       sessionStorage.setItem('lastOrderId', order.id)
-      
+      sessionStorage.setItem('customerData', JSON.stringify(customerData))
+
       // 2. Place the order (DRAFT -> PLACED)
-      console.log('🔵 Step 1.5: Placing order...')
+      console.log('🔵 Step 2: Placing order...')
       await this.placeOrder(order.id)
-      
+
       // 3. Create Stripe checkout session
-      console.log('🔵 Step 2: Creating checkout session...')
+      console.log('🔵 Step 3: Creating checkout session...')
       const checkoutSession = await createCheckoutSession(order.id)
-      
-      console.log('✅ Step 2 complete - Session:', checkoutSession.sessionId)
-      
+
+      console.log('✅ Step 3 complete - Session:', checkoutSession.sessionId)
+
       // 4. Redirect to Stripe Checkout
-      console.log('🔵 Step 3: Redirecting to Stripe...')
+      console.log('🔵 Step 4: Redirecting to Stripe...')
       redirectToCheckout(checkoutSession.url)
-      
+
     } catch (error: any) {
       console.error('❌ Checkout failed:', error)
-      showCheckoutError(
-        createOrderBtn, 
-        error.message || 'Failed to process checkout'
-      )
+      if (submitBtn) {
+        submitBtn.disabled = false
+        submitBtn.textContent = 'Continue to Payment'
+      }
+      alert(`Checkout failed: ${error.message}`)
     }
   }
 
