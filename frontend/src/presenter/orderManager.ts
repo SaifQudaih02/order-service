@@ -33,7 +33,6 @@ export class OrderManager {
       country: string
     }
   ): Promise<Order> {
-    // Create order with customer data
     const orderData = customerData || {
       name: 'Test User',
       email: 'test@example.com',
@@ -46,10 +45,16 @@ export class OrderManager {
 
     console.log('🔵 Creating order with data:', orderData)
 
+    // Send data in CreateOrderDto format: { ownerId, customer }
+    const requestBody = {
+      ownerId: restaurantId,
+      customer: orderData
+    }
+
     const response = await fetch(`${API_BASE}/orders`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(orderData),
+      body: JSON.stringify(requestBody),
     })
 
     if (!response.ok) {
@@ -72,7 +77,6 @@ export class OrderManager {
     const cartItems = cart.getItems()
     console.log('🔵 Cart items:', cartItems)
     
-    // Cart items are Map entries: [dishId, quantity]
     for (const [dishId, quantity] of cartItems) {
       console.log(`🔵 Adding dish ${dishId} with quantity ${quantity}`)
       await this.addDishToOrder(order.id, restaurantId, dishId, quantity)

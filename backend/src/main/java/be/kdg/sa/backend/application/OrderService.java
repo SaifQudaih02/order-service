@@ -8,7 +8,6 @@ import be.kdg.sa.backend.domain.order.OrderRepository;
 import be.kdg.sa.backend.domain.restaurant.DishId;
 import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
-import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import be.kdg.sa.backend.infrastructure.messaging.publishers.OrderEventPublisher;
@@ -34,7 +33,7 @@ public class OrderService {
         this.orderEventPublisher = orderEventPublisher;
     }
 
-    public Order placeOrder(final CustomerId customerId , final RestaurantId ownerId){
+    public Order placeOrder(final CustomerId customerId , final OwnerId ownerId){
         final Order order = Order.create(customerId , ownerId);
         orderRepository.save(order);
         return order;
