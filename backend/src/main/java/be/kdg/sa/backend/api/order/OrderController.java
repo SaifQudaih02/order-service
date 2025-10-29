@@ -2,6 +2,7 @@ package be.kdg.sa.backend.api.order;
 
 import be.kdg.sa.backend.api.customer.dto.CustomerDto;
 import be.kdg.sa.backend.api.order.dto.AddDishDto;
+import be.kdg.sa.backend.api.order.dto.CreateOrderDto;
 import be.kdg.sa.backend.api.order.dto.OrderDto;
 import be.kdg.sa.backend.application.CustomerService;
 import be.kdg.sa.backend.application.OrderService;
@@ -31,25 +32,26 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<OrderDto> create(@Valid @RequestBody CustomerDto customerDto) {
+    public ResponseEntity<OrderDto> create(@Valid @RequestBody CreateOrderDto createOrderDto) {
+
         final CustomerId customerId = new CustomerId(UUID.randomUUID());
         final Address address = new Address(
-                customerDto.street(),
-                customerDto.number(),
-                customerDto.city(),
-                customerDto.postalCode(),
-                customerDto.country()
+                createOrderDto.customer().street(),
+                createOrderDto.customer().number(),
+                createOrderDto.customer().city(),
+                createOrderDto.customer().postalCode(),
+                createOrderDto.customer().country()
         );
 
         customerService.createCustomer(
                 customerId,
-                customerDto.name(),
-                customerDto.email(),
+                createOrderDto.customer().name(),
+                createOrderDto.customer().email(),
                 address
         );
 
-        // TODO: Get restaurantId from request instead of random UUID uit auth context
-        final Order order = orderService.placeOrder(customerId, new OwnerId(UUID.randomUUID()));
+        final OwnerId ownerId = new OwnerId(createOrderDto.ownerId());
+        final Order order = orderService.placeOrder(customerId, ownerId);
         final OrderDto orderDto = OrderDto.from(order);
         return ResponseEntity.ok(orderDto);
     }
