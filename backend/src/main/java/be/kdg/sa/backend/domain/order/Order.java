@@ -29,8 +29,6 @@ public class Order {
         this.customerId = customerId;
         this.orderStatus = orderStatus;
     }
-
-    //todo: methode om order te maken! Hebben we de restaurant id nodig om order te maken? "placeOrder" op basis van customer en resturantID
     public static Order create(final CustomerId customerId, OwnerId ownerId) {
         return new Order(OrderId.create(), ownerId, customerId, OrderStatus.DRAFT); // voor nu by default draft
     }
