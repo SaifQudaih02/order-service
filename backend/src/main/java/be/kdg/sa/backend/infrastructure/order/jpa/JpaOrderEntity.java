@@ -5,7 +5,7 @@ import be.kdg.sa.backend.domain.customer.CustomerId;
 import be.kdg.sa.backend.domain.order.Order;
 import be.kdg.sa.backend.domain.order.OrderId;
 import be.kdg.sa.backend.domain.restaurant.DishId;
-import be.kdg.sa.backend.domain.restaurant.RestaurantId;
+import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import jakarta.persistence.*;
 import be.kdg.sa.backend.domain.order.OrderStatus;
 
@@ -76,7 +76,7 @@ public class JpaOrderEntity {
     }
 
     public Order toDomain() {
-        Order order = new Order(new OrderId(orderId),new RestaurantId(ownerId),new CustomerId(customerId), orderStatus);
+        Order order = new Order(new OrderId(orderId),new OwnerId(ownerId),new CustomerId(customerId), orderStatus);
         
         if (rejectionReason != null && !rejectionReason.isEmpty()) {
             // Set rejection reason via reflection or add setter in domain

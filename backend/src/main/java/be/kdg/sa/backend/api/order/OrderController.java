@@ -11,7 +11,6 @@ import be.kdg.sa.backend.domain.order.Order;
 import be.kdg.sa.backend.domain.order.OrderId;
 import be.kdg.sa.backend.domain.restaurant.DishId;
 import be.kdg.sa.backend.domain.restaurant.OwnerId;
-import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -50,7 +49,7 @@ public class OrderController {
         );
 
         // TODO: Get restaurantId from request instead of random UUID uit auth context
-        final Order order = orderService.placeOrder(customerId, new RestaurantId(UUID.randomUUID()));
+        final Order order = orderService.placeOrder(customerId, new OwnerId(UUID.randomUUID()));
         final OrderDto orderDto = OrderDto.from(order);
         return ResponseEntity.ok(orderDto);
     }
