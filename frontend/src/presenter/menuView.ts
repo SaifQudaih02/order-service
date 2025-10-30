@@ -95,7 +95,7 @@ export function renderMenuView(menu: Menu): string {
               <div class="cart-total">
                 <span id="cart-count">0 items</span>
               </div>
-              <button id="create-order-btn" class="create-order-btn" disabled>Create Order</button>
+              <button id="create-order-btn" class="create-order-btn" disabled>Checkout</button>
             </div>
           </div>
         </div>
@@ -202,4 +202,15 @@ export function attachCartControlHandlers(
       }
     })
   })
+}
+
+export function showCheckoutLoading(button: HTMLButtonElement): void {
+  button.disabled = true
+  button.innerHTML = '<span class="loading-spinner"></span> Redirecting to payment...'
+}
+
+export function showCheckoutError(button: HTMLButtonElement, message: string): void {
+  button.disabled = false
+  button.innerHTML = 'Checkout'
+  alert(`Payment error: ${message}`)
 }

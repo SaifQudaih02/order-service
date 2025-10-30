@@ -3,11 +3,10 @@ package be.kdg.sa.backend.domain.order;
 import be.kdg.sa.backend.domain.Money;
 import be.kdg.sa.backend.domain.customer.CustomerId;
 import be.kdg.sa.backend.domain.restaurant.DishId;
-import be.kdg.sa.backend.domain.restaurant.RestaurantId;
+import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import lombok.Getter;
 import org.jmolecules.ddd.annotation.AggregateRoot;
 import org.jmolecules.ddd.annotation.Identity;
-
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,21 +17,19 @@ public class Order {
     public static final int MAX_ORDER_LINES = 10;
     @Identity
     private OrderId orderId;
-    private final RestaurantId ownerId;
+    private final OwnerId ownerId;
     private final CustomerId customerId;
     private OrderStatus orderStatus;
     private String rejectionReason;
     private final List<OrderLineItem> lineItems = new ArrayList<>();  // we beschouwen dit als basket
 
-    public Order(OrderId orderId, RestaurantId ownerId, CustomerId customerId, OrderStatus orderStatus) {
+    public Order(OrderId orderId, OwnerId ownerId, CustomerId customerId, OrderStatus orderStatus) {
         this.orderId = orderId;
         this.ownerId = ownerId;
         this.customerId = customerId;
         this.orderStatus = orderStatus;
     }
-
-    //todo: methode om order te maken! Hebben we de restaurant id nodig om order te maken? "placeOrder" op basis van customer en resturantID
-    public static Order create(final CustomerId customerId, RestaurantId ownerId) {
+    public static Order create(final CustomerId customerId, OwnerId ownerId) {
         return new Order(OrderId.create(), ownerId, customerId, OrderStatus.DRAFT); // voor nu by default draft
     }
 

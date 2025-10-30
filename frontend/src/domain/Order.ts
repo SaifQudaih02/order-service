@@ -1,24 +1,44 @@
 export type OrderDish = {
-  dishId: string
-  quantity: number
+    dishId: string
+    quantity: number
+    price?: number
+    unitPrice?: number
+}
+
+export type OrderLineItem = {
+    dishId: string
+    quantity: number
+    unitPrice: number
+}
+
+export type OrderStatus = 
+    | 'DRAFT' 
+    | 'PLACED' 
+    | 'CONFIRMED' 
+    | 'ACCEPTED' 
+    | 'READY_FOR_PICKUP' 
+    | 'REJECTED'
+
+export type Order = {
+    id: string
+    restaurantId?: string
+    ownerId?: string  // Backend might use this instead
+    customerId: string
+    orderStatus?: OrderStatus  // Frontend field
+    state?: OrderStatus        // Backend field
+    rejectionReason?: string
+    lineItems?: OrderLineItem[]  // Backend uses lineItems
+    dishes?: OrderDish[]          // Keep for backwards compatibility
 }
 
 export type CreateOrderRequest = {
-  restaurantId: string
-  customerId: string
+    restaurantId: string
+    customerId: string
+    dishes: any[]
 }
 
 export type AddDishRequest = {
-  dishId: string
-  quantity: number
-}
-
-export type Order = {
-  id: string
-  restaurantId: string
-  customerId: string
-  dishes: OrderDish[]
-  status?: string
-  createdAt?: string
-  rejectionReason?: string
+    ownerId: string
+    dishId: string
+    quantity: number
 }

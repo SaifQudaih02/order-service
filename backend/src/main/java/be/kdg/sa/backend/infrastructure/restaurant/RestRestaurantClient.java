@@ -19,7 +19,7 @@ import java.util.UUID;
 @Component
 public class RestRestaurantClient implements RestaurantClient {
 
-    // todo: deze moet Dto terug geven en geen Domain objecten
+    // deze Client moet Dto terug geven en geen Domain objecten
     private final static Logger LOGGER = LoggerFactory.getLogger(RestRestaurantClient.class);
 
     private final RestClient restClient;

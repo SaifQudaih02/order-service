@@ -1,4 +1,5 @@
 package be.kdg.sa.backend.application;
+
 import be.kdg.sa.backend.domain.exceptions.NotFoundException;
 import be.kdg.sa.backend.domain.Money;
 import be.kdg.sa.backend.domain.customer.CustomerId;
@@ -8,7 +9,6 @@ import be.kdg.sa.backend.domain.order.OrderRepository;
 import be.kdg.sa.backend.domain.restaurant.DishId;
 import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
-import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import be.kdg.sa.backend.infrastructure.messaging.publishers.OrderEventPublisher;
@@ -34,13 +34,13 @@ public class OrderService {
         this.orderEventPublisher = orderEventPublisher;
     }
 
-    public Order placeOrder(final CustomerId customerId , final RestaurantId ownerId){
-        final Order order = Order.create(customerId , ownerId);
+    public Order placeOrder(final CustomerId customerId, final OwnerId ownerId) {
+        final Order order = Order.create(customerId, ownerId);
         orderRepository.save(order);
         return order;
     }
 
-    public Order addDish(final OrderId orderId, final OwnerId ownerId, final DishId dishId, final int quantity){
+    public Order addDish(final OrderId orderId, final OwnerId ownerId, final DishId dishId, final int quantity) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
 
         Money price = restaurantClient.getPrice(ownerId, dishId)
@@ -57,35 +57,28 @@ public class OrderService {
         orderRepository.save(order);
         return order;
     }
-
-    // todo: deze beter maken
     public Order confirm(final OrderId orderId) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
         order.confirm();
         orderRepository.save(order);
-        
-        try {
-            List<OrderLineItemMessage> lineItems = order.getLineItems().stream()
-                    .map(li -> new OrderLineItemMessage(li.getDishId().id(), li.getUnitPrice().amount(), li.getQuantity()))
-                    .collect(Collectors.toList());
 
+        List<OrderLineItemMessage> lineItems = order.getLineItems().stream()
+                .map(li -> new OrderLineItemMessage(li.getDishId().id(), li.getUnitPrice().amount(), li.getQuantity()))
+                .collect(Collectors.toList());
 
-            Money total = order.getTotalAmount();
+        Money total = order.getTotalAmount();
 
-            OrderPlacedEvent event = new OrderPlacedEvent(
-                    order.getOrderId().id(),
-                    order.getCustomerId().customerId(),
-                    order.getOwnerId().id(),
-                    lineItems,
-                    total.amount(),
-                    Instant.now()
-            );
+        OrderPlacedEvent event = new OrderPlacedEvent(
+                order.getOrderId().id(),
+                order.getCustomerId().customerId(),
+                order.getOwnerId().id(),
+                lineItems,
+                total.amount(),
+                Instant.now()
+        );
 
-            orderEventPublisher.publishOrderPlaced(event);
-        } catch (Exception ex) {
-            log.warn("Failed to publish OrderPlacedEvent: {}", ex.getMessage());
-        }
-        
+        orderEventPublisher.publishOrderPlaced(event);
+
         return order;
     }
 
