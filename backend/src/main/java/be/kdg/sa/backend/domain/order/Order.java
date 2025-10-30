@@ -91,6 +91,12 @@ public class Order {
         }
         orderStatus = OrderStatus.READY_FOR_PICKUP;
     }
+    public void markAsPickup() {
+        orderStatus = OrderStatus.PICKED_UP;
+    }
+    public void markAsDelivered() {
+        orderStatus = OrderStatus.DELIVERED;
+    }
 
     public List<OrderLineItem> getLineItems() {
         return new ArrayList<>(lineItems);

@@ -118,5 +118,17 @@ public class OrderService {
         log.info("Order {} marked as ready for pickup", orderId);
         return order;
     }
+    public void markOrderAsPickedUp(final OrderId orderId) {
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        order.markAsPickup();
+        orderRepository.save(order);
+        log.info("Order {} marked as picked up", orderId);
+    }
+    public void markOrderAsDelivered(final OrderId orderId) {
+        final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        order.markAsDelivered();
+        orderRepository.save(order);
+        log.info("Order {} marked Deliverd", orderId);
+    }
 
 }
