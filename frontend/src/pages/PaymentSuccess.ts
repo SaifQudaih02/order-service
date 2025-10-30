@@ -22,7 +22,11 @@ export function renderPaymentSuccess(sessionId: string): string {
       
       <p class="session-id">Session ID: ${sessionId}</p>
       <div id="confirmation-status">Confirming your order...</div>
-      <button id="back-home" class="btn-primary">Back to Restaurants</button>
+      
+      <div style="margin-top: 2rem; display: flex; gap: 1rem; justify-content: center;">
+        <button id="track-order" class="btn-primary">📦 Track My Order</button>
+        <button id="back-home" class="btn-secondary">Back to Restaurants</button>
+      </div>
     </div>
   `
 }
@@ -32,6 +36,16 @@ export function attachSuccessHandlers(container: HTMLElement): void {
   if (backBtn) {
     backBtn.addEventListener('click', () => {
       window.location.href = '/'
+    })
+  }
+
+  const trackBtn = container.querySelector('#track-order')
+  if (trackBtn) {
+    trackBtn.addEventListener('click', () => {
+      const orderId = sessionStorage.getItem('lastOrderId')
+      if (orderId) {
+        window.location.href = `/tracking/${orderId}`
+      }
     })
   }
   

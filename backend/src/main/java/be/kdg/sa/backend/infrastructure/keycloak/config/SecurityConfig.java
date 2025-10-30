@@ -24,9 +24,12 @@ public class SecurityConfig {
         http.csrf(AbstractHttpConfigurer::disable).
                 cors(Customizer.withDefaults()).
                 authorizeHttpRequests((authorize) -> authorize
-                        .requestMatchers(HttpMethod.GET, "/api/orders/**").permitAll().
-                        requestMatchers(HttpMethod.GET, "/api/menus/**").permitAll().
-                        anyRequest().authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/orders/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/orders/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/payments/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/menus/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/restaurants/**").permitAll()
+                        .anyRequest().authenticated()
                 ).sessionManagement(mgmt -> mgmt.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                  .oauth2ResourceServer(rs -> rs.jwt(jwt -> jwtAuthenticationConverter()));
         return http.build();

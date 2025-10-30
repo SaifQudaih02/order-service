@@ -12,29 +12,38 @@ import java.util.UUID;
 @ValueObject
 public record OrderDto(
         UUID id,
-        UUID ownerId,
+        UUID restaurantId,
         UUID customerId,
-        String state,
+        OrderStatus orderStatus,
         String rejectionReason,
-        List<OrderLineDto> lines
+        List<OrderLineDto> lineItems
 ) {
     public static OrderDto from(Order order) {
+        List<OrderLineDto> lineItems = order.getLineItems().stream()
+            .map(OrderLineDto::from)
+            .toList();
+            
         return new OrderDto(
-                order.getOrderId().id(),
-                order.getOwnerId().id(),
-                order.getCustomerId().customerId(),
-                order.getOrderStatus().name(),
-                order.getRejectionReason(),
-                order.getLineItems().stream()
-                        .map(OrderLineDto::from)
-                        .toList()
+            order.getOrderId().id(),
+            order.getOwnerId().id(),
+            order.getCustomerId().customerId(),
+            order.getOrderStatus(),
+            order.getRejectionReason(),
+            lineItems
         );
     }
 
-    public record OrderLineDto(UUID dishId, BigDecimal price , int quantity){
-        public static OrderLineDto from(OrderLineItem orderLine) {
-            return new OrderLineDto(orderLine.getDishId().id(), orderLine.getUnitPrice().amount(),
-                     orderLine.getQuantity());
+    public record OrderLineDto(
+        UUID dishId,
+        BigDecimal unitPrice,
+        int quantity
+    ) {
+        public static OrderLineDto from(OrderLineItem item) {
+            return new OrderLineDto(
+                item.getDishId().id(),
+                item.getUnitPrice().amount(),
+                item.getQuantity()
+            );
         }
     }
 }

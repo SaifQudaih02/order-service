@@ -3,6 +3,7 @@ import page from 'page'
 import { RestaurantPresenter } from './presenter/RestaurantPresenter.class'
 import { renderPaymentSuccess, attachSuccessHandlers } from './pages/PaymentSuccess'
 import { renderPaymentCancel, attachCancelHandlers } from './pages/PaymentCancel'
+import { renderOrderTracking, attachTrackingHandlers } from './pages/OrderTracking'
 
 const app = document.querySelector<HTMLDivElement>('#app')!
 const presenter = new RestaurantPresenter(app)
@@ -33,6 +34,12 @@ page('/payment/success', (ctx) => {
 page('/payment/cancel', () => {
   app.innerHTML = renderPaymentCancel()
   attachCancelHandlers(app)
+})
+
+page('/tracking/:orderId', (ctx) => {
+  const orderId = ctx.params.orderId
+  app.innerHTML = renderOrderTracking(orderId)
+  attachTrackingHandlers(app, orderId)
 })
 
 page('*', () => {
