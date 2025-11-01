@@ -36,8 +36,20 @@ const ORDER_STEPS: StatusStep[] = [
   {
     status: 'READY_FOR_PICKUP',
     label: 'Ready',
+    icon: '📦',
+    description: 'Your order is ready for pickup!'
+  },
+  {
+    status: 'PICKED_UP',
+    label: 'Picked Up',
+    icon: '🚚',
+    description: 'Order has been picked up for delivery'
+  },
+  {
+    status: 'DELIVERED',
+    label: 'Delivered',
     icon: '🎉',
-    description: 'Your order is ready!'
+    description: 'Order has been delivered!'
   }
 ]
 
@@ -184,16 +196,17 @@ export function attachTrackingHandlers(container: HTMLElement, orderId: string):
     try {
       const order = await getOrder(orderId)
       
-      console.log('📦 Full order data received:', JSON.stringify(order, null, 2)) // Better debug
+      console.log('📦 Full order data received:', JSON.stringify(order, null, 2))
       
       if (order) {
         statusContainer.innerHTML = renderOrderStatusSteps(order)
 
-        // Support both field names
         const currentStatus = order.orderStatus || (order as any).state
         
-        // Stop polling als order rejected of ready is
-        if (currentStatus === 'REJECTED' || currentStatus === 'READY_FOR_PICKUP') {
+        // Stop polling als order rejected, picked up of delivered is
+        if (currentStatus === 'REJECTED' || 
+            currentStatus === 'PICKED_UP' || 
+            currentStatus === 'DELIVERED') {
           if (pollingInterval) {
             clearInterval(pollingInterval)
             pollingInterval = null
