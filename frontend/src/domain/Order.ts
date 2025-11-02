@@ -16,7 +16,9 @@ export type OrderStatus =
     | 'PLACED' 
     | 'CONFIRMED' 
     | 'ACCEPTED' 
-    | 'READY_FOR_PICKUP' 
+    | 'READY_FOR_PICKUP'
+    | 'PICKED_UP'
+    | 'DELIVERED'
     | 'REJECTED'
 
 export type Order = {

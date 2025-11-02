@@ -8,6 +8,11 @@ interface StatusStep {
   description: string
 }
 
+interface TimeoutInfo {
+  startTime: number
+  timeoutMinutes: number
+}
+
 const ORDER_STEPS: StatusStep[] = [
   {
     status: 'DRAFT',
@@ -36,13 +41,64 @@ const ORDER_STEPS: StatusStep[] = [
   {
     status: 'READY_FOR_PICKUP',
     label: 'Ready',
+    icon: '📦',
+    description: 'Your order is ready for pickup!'
+  },
+  {
+    status: 'PICKED_UP',
+    label: 'Picked Up',
+    icon: '🚚',
+    description: 'Order has been picked up for delivery'
+  },
+  {
+    status: 'DELIVERED',
+    label: 'Delivered',
     icon: '🎉',
-    description: 'Your order is ready!'
+    description: 'Order has been delivered!'
   }
 ]
 
 function getStatusIndex(status: OrderStatus): number {
   return ORDER_STEPS.findIndex(step => step.status === status)
+}
+
+function calculateRemainingTime(startTime: number, timeoutMinutes: number): { minutes: number; seconds: number; expired: boolean } {
+  const now = Date.now()
+  const elapsed = now - startTime
+  const totalTimeout = timeoutMinutes * 60 * 1000
+  const remaining = totalTimeout - elapsed
+  
+  if (remaining <= 0) {
+    return { minutes: 0, seconds: 0, expired: true }
+  }
+  
+  const minutes = Math.floor(remaining / 60000)
+  const seconds = Math.floor((remaining % 60000) / 1000)
+  
+  return { minutes, seconds, expired: false }
+}
+
+function renderCountdownTimer(currentStatus: OrderStatus): string {
+  // Only show timer when order is CONFIRMED (waiting for restaurant acceptance)
+  if (currentStatus !== 'CONFIRMED') {
+    return ''
+  }
+  
+  return `
+    <div class="countdown-timer-container" id="countdown-container">
+      <div class="countdown-warning">
+        <span class="warning-icon">⏰</span>
+        <div class="countdown-text">
+          <h4>Restaurant Acceptance Pending</h4>
+          <p>The restaurant has <strong><span id="countdown-display">5:00</span></strong> to accept your order</p>
+          <p class="countdown-hint">If not accepted within this time, your order will be automatically rejected and refunded.</p>
+        </div>
+      </div>
+      <div class="countdown-bar">
+        <div class="countdown-progress" id="countdown-progress" style="width: 100%"></div>
+      </div>
+    </div>
+  `
 }
 
 function renderStatusStep(step: StatusStep, currentStatus: OrderStatus, isRejected: boolean): string {
@@ -98,20 +154,25 @@ export function renderOrderTracking(orderId: string): string {
 }
 
 export function renderOrderStatusSteps(order: Order): string {
-  // Support both 'orderStatus' and 'state' from backend
   const currentStatus = order.orderStatus || (order as any).state || 'DRAFT'
   const isRejected = currentStatus === 'REJECTED'
 
-  console.log('🔍 Current order status:', currentStatus) // Debug
+  console.log('🔍 Current order status:', currentStatus)
 
   if (isRejected) {
+    const reason = order.rejectionReason || 'No reason provided'
+    
     return `
       <div class="order-status-rejected">
         <div class="status-icon-large">❌</div>
         <h2>Order Rejected</h2>
         <p>Unfortunately, the restaurant could not accept your order.</p>
-        <p class="status-detail">Current status: ${currentStatus}</p>
-        ${order.rejectionReason ? `<p class="status-detail">Reason: ${order.rejectionReason}</p>` : ''}
+        <p class="status-detail">Current status: <strong>${currentStatus}</strong></p>
+        <div class="rejection-reason">
+          <strong>Reason:</strong>
+          <div>${reason}</div>
+        </div>
+        <p class="refund-info">💰 Your payment will be refunded within 3-5 business days.</p>
       </div>
     `
   }
@@ -122,6 +183,8 @@ export function renderOrderStatusSteps(order: Order): string {
 
   return `
     <div class="order-status-timeline">
+      ${renderCountdownTimer(currentStatus)}
+      
       <div class="status-progress">
         <h3 style="margin-top: 0; color: #1f2937; margin-bottom: 1.5rem;">Current Status: ${currentStatus}</h3>
         <div class="status-steps-vertical">
@@ -176,6 +239,71 @@ export function renderOrderStatusSteps(order: Order): string {
 
 export function attachTrackingHandlers(container: HTMLElement, orderId: string): void {
   let pollingInterval: number | null = null
+  let countdownInterval: number | null = null
+  let timeoutInfo: TimeoutInfo | null = null
+
+  const startCountdown = () => {
+    if (!timeoutInfo) {
+      // Start countdown: 5 minutes from now
+      timeoutInfo = {
+        startTime: Date.now(),
+        timeoutMinutes: 5
+      }
+      sessionStorage.setItem(`order-timeout-${orderId}`, JSON.stringify(timeoutInfo))
+    }
+
+    if (countdownInterval) {
+      clearInterval(countdownInterval)
+    }
+
+    countdownInterval = window.setInterval(() => {
+      const display = container.querySelector<HTMLSpanElement>('#countdown-display')
+      const progressBar = container.querySelector<HTMLDivElement>('#countdown-progress')
+      
+      if (!display || !progressBar || !timeoutInfo) return
+
+      const { minutes, seconds, expired } = calculateRemainingTime(
+        timeoutInfo.startTime, 
+        timeoutInfo.timeoutMinutes
+      )
+
+      if (expired) {
+        display.textContent = '0:00'
+        display.style.color = '#ef4444'
+        progressBar.style.width = '0%'
+        progressBar.style.backgroundColor = '#ef4444'
+        
+        if (countdownInterval) {
+          clearInterval(countdownInterval)
+          countdownInterval = null
+        }
+        
+        // Force reload to show rejection
+        void loadOrderStatus()
+      } else {
+        const timeString = `${minutes}:${seconds.toString().padStart(2, '0')}`
+        display.textContent = timeString
+        
+        // Calculate progress percentage
+        const totalMs = timeoutInfo.timeoutMinutes * 60 * 1000
+        const elapsedMs = Date.now() - timeoutInfo.startTime
+        const progressPercent = Math.max(0, ((totalMs - elapsedMs) / totalMs) * 100)
+        progressBar.style.width = `${progressPercent}%`
+        
+        // Change color based on remaining time
+        if (minutes < 1) {
+          display.style.color = '#ef4444'
+          progressBar.style.backgroundColor = '#ef4444'
+        } else if (minutes < 2) {
+          display.style.color = '#f59e0b'
+          progressBar.style.backgroundColor = '#f59e0b'
+        } else {
+          display.style.color = '#10b981'
+          progressBar.style.backgroundColor = '#10b981'
+        }
+      }
+    }, 1000)
+  }
 
   const loadOrderStatus = async () => {
     const statusContainer = container.querySelector('#order-status-container')
@@ -184,19 +312,46 @@ export function attachTrackingHandlers(container: HTMLElement, orderId: string):
     try {
       const order = await getOrder(orderId)
       
-      console.log('📦 Full order data received:', JSON.stringify(order, null, 2)) // Better debug
+      console.log('📦 Full order data received:', JSON.stringify(order, null, 2))
       
       if (order) {
-        statusContainer.innerHTML = renderOrderStatusSteps(order)
-
-        // Support both field names
         const currentStatus = order.orderStatus || (order as any).state
         
-        // Stop polling als order rejected of ready is
-        if (currentStatus === 'REJECTED' || currentStatus === 'READY_FOR_PICKUP') {
+        // Load saved timeout info
+        const savedTimeout = sessionStorage.getItem(`order-timeout-${orderId}`)
+        if (savedTimeout && !timeoutInfo) {
+          timeoutInfo = JSON.parse(savedTimeout)
+        }
+
+        statusContainer.innerHTML = renderOrderStatusSteps(order)
+
+        // Start countdown if order is CONFIRMED
+        if (currentStatus === 'CONFIRMED') {
+          startCountdown()
+        } else {
+          // Stop countdown for other statuses
+          if (countdownInterval) {
+            clearInterval(countdownInterval)
+            countdownInterval = null
+          }
+          // Clear saved timeout info if order moved past CONFIRMED
+          if (currentStatus !== 'DRAFT' && currentStatus !== 'PLACED') {
+            sessionStorage.removeItem(`order-timeout-${orderId}`)
+            timeoutInfo = null
+          }
+        }
+        
+        // Stop polling if order is in terminal state
+        if (currentStatus === 'REJECTED' || 
+            currentStatus === 'PICKED_UP' || 
+            currentStatus === 'DELIVERED') {
           if (pollingInterval) {
             clearInterval(pollingInterval)
             pollingInterval = null
+          }
+          if (countdownInterval) {
+            clearInterval(countdownInterval)
+            countdownInterval = null
           }
         }
       } else {
@@ -223,7 +378,7 @@ export function attachTrackingHandlers(container: HTMLElement, orderId: string):
   // Initial load
   void loadOrderStatus()
 
-  // Start polling elke 5 seconden
+  // Start polling every 5 seconds
   pollingInterval = window.setInterval(() => {
     void loadOrderStatus()
   }, 5000)
@@ -251,6 +406,9 @@ export function attachTrackingHandlers(container: HTMLElement, orderId: string):
   window.addEventListener('beforeunload', () => {
     if (pollingInterval) {
       clearInterval(pollingInterval)
+    }
+    if (countdownInterval) {
+      clearInterval(countdownInterval)
     }
   })
 }

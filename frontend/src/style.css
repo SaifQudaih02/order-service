@@ -3,8 +3,8 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
+  /*color-scheme: light dark;*/
+  /*color: black(255, 255, 255, 0.87);*/
   background-color: #242424;
 
   font-synthesis: none;
@@ -89,10 +89,49 @@ h1 {
   text-align: center;
 }
 
-.empty-msg {
-  text-align: center;
-  color: #9aa4ad;
-  padding: 2rem;
+.validation-error {
+  padding: 1.5rem;
+  margin: 1rem 0;
+  background: rgba(248, 113, 113, 0.15);
+  border: 2px solid #f87171;
+  border-radius: 12px;
+  text-align: left;
+  animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.validation-error h4 {
+  margin: 0 0 0.75rem 0;
+  color: #dc2626;
+  font-size: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.validation-error p {
+  margin: 0.5rem 0;
+  color: #991b1b;
+  line-height: 1.6;
+}
+
+.validation-error .error-hint {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(248, 113, 113, 0.3);
+  font-size: 0.9rem;
+  color: #7f1d1d;
+  font-style: italic;
 }
 
 button {
@@ -578,6 +617,36 @@ button:focus-visible {
   }
   
   .form-actions {
+    flex-direction: column;
+  }
+  
+  .status-step {
+    gap: 1rem;
+  }
+
+  .step-icon-img {
+    font-size: 2rem;
+  }
+
+  .step-label {
+    font-size: 1rem;
+  }
+
+  .step-description {
+    font-size: 0.85rem;
+  }
+
+  .info-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .order-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .tracking-actions {
     flex-direction: column;
   }
 }

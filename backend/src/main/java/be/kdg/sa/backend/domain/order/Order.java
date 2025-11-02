@@ -44,6 +44,28 @@ public class Order {
         );
     }
 
+    public void validateAgainstCurrentMenu(List<DishValidationResult> currentMenuState) {
+        // Domain validation: check each line item against current menu
+        for (OrderLineItem lineItem : lineItems) {
+            DishValidationResult currentDish = currentMenuState.stream()
+                    .filter(r -> r.dishId().equals(lineItem.getDishId()))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException(
+                            "Dish with ID " + lineItem.getDishId().id() + " no longer exists in the menu"));
+
+            if (!currentDish.isAvailable()) {
+                throw new IllegalStateException(
+                        "Dish '" + currentDish.dishName() + "' is no longer available");
+            }
+
+            if (!currentDish.currentPrice().equals(lineItem.getUnitPrice())) {
+                throw new IllegalStateException(
+                        "Price for '" + currentDish.dishName() + "' has changed from €" + 
+                        lineItem.getUnitPrice().amount() + " to €" + currentDish.currentPrice().amount());
+            }
+        }
+    }
+
     public void place() {
         if (orderStatus != OrderStatus.DRAFT) {
             throw new IllegalStateException("Order can only be placed when in DRAFT state, current state: " + orderStatus);

@@ -195,7 +195,7 @@ export class RestaurantPresenter {
         this.currentRestaurantId,
         DEFAULT_CUSTOMER_ID,
         this.cart,
-        customerData // Pass customer data here!
+        customerData
       )
 
       console.log('✅ Step 1 complete - Order ID:', order.id)
@@ -204,8 +204,8 @@ export class RestaurantPresenter {
       sessionStorage.setItem('lastOrderId', order.id)
       sessionStorage.setItem('customerData', JSON.stringify(customerData))
 
-      // 2. Place the order (DRAFT -> PLACED)
-      console.log('🔵 Step 2: Placing order...')
+      // 2. Place the order (DRAFT -> PLACED) - includes validation
+      console.log('🔵 Step 2: Placing order and validating dishes...')
       await this.placeOrder(order.id)
 
       // 3. Create Stripe checkout session
@@ -220,22 +220,99 @@ export class RestaurantPresenter {
 
     } catch (error: any) {
       console.error('❌ Checkout failed:', error)
+      
+      // Show validation error to user
+      const errorMessage = this.extractValidationError(error.message)
+      this.showValidationError(errorMessage)
+      
       if (submitBtn) {
         submitBtn.disabled = false
         submitBtn.textContent = 'Continue to Payment'
       }
-      alert(`Checkout failed: ${error.message}`)
+    }
+  }
+
+  private extractValidationError(errorMessage: string): string {
+    console.log('🔍 Extracting validation error from:', errorMessage)
+    
+    // Try different patterns
+    const patterns = [
+      /Failed to place order: (.+)/,
+      /message[":]+\s*"?([^"]+)"?/i,
+      /error[":]+\s*"?([^"]+)"?/i,
+      /reason[":]+\s*"?([^"]+)"?/i
+    ]
+    
+    for (const pattern of patterns) {
+      const match = errorMessage.match(pattern)
+      if (match && match[1]) {
+        console.log('✅ Extracted:', match[1])
+        return match[1]
+      }
+    }
+    
+    console.log('⚠️ No pattern matched, returning full message')
+    return errorMessage
+  }
+
+  private showValidationError(message: string): void {
+    const viewContainer = this.getViewContainer()
+    const existingError = viewContainer.querySelector('.validation-error')
+    
+    if (existingError) {
+      existingError.remove()
+    }
+
+    const errorDiv = document.createElement('div')
+    errorDiv.className = 'validation-error'
+    errorDiv.innerHTML = `
+      <h4>⚠️ Order Validation Failed</h4>
+      <p><strong>Issue:</strong> ${message}</p>
+      <p class="error-hint">💡 Please return to the menu to review your order. Some dishes may no longer be available or prices may have changed.</p>
+    `
+
+    const form = viewContainer.querySelector('.checkout-form-container')
+    if (form) {
+      form.insertAdjacentElement('beforebegin', errorDiv)
+      errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' })
     }
   }
 
   private async placeOrder(orderId: string): Promise<void> {
+    console.log('🔵 Placing order:', orderId)
+    
     const placeResponse = await fetch(`http://localhost:9090/api/orders/${orderId}/place`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' }
     })
     
+    console.log('🔵 Place order response status:', placeResponse.status)
+    console.log('🔵 Place order response headers:', Object.fromEntries(placeResponse.headers.entries()))
+    
     if (!placeResponse.ok) {
-      throw new Error('Failed to place order')
+      let errorMessage = 'Failed to place order'
+      
+      try {
+        const contentType = placeResponse.headers.get('content-type')
+        console.log('🔵 Error content-type:', contentType)
+        
+        if (contentType && contentType.includes('application/json')) {
+          const errorData = await placeResponse.json()
+          console.error('❌ JSON error response:', errorData)
+          errorMessage = errorData.message || errorData.error || errorData.reason || JSON.stringify(errorData)
+        } else {
+          const errorText = await placeResponse.text()
+          console.error('❌ Text error response:', errorText)
+          if (errorText.trim()) {
+            errorMessage = errorText
+          }
+        }
+      } catch (parseError) {
+        console.error('❌ Could not parse error response:', parseError)
+      }
+      
+      console.error('❌ Final error message:', errorMessage)
+      throw new Error(errorMessage)
     }
     
     console.log('✅ Order placed (status: PLACED)')

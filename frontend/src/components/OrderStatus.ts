@@ -1,7 +1,7 @@
 import type { Order } from '../domain/Order';
 
 export function renderOrderStatus(order: Order): string {
-    const status = order.orderStatus || order.status || 'Unknown';
+    const status = order.orderStatus || (order as any).state || 'Unknown';
     
     if (status === 'REJECTED') {
         return `

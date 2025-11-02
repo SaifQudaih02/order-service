@@ -27,11 +27,13 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final RestaurantClient restaurantClient;
     private final OrderEventPublisher orderEventPublisher;
+    private final OrderValidationService orderValidationService;
 
-    public OrderService(final OrderRepository orderRepository, RestaurantClient restaurantClient, OrderEventPublisher orderEventPublisher) {
+    public OrderService(final OrderRepository orderRepository, RestaurantClient restaurantClient, OrderEventPublisher orderEventPublisher, OrderValidationService orderValidationService) {
         this.orderRepository = orderRepository;
         this.restaurantClient = restaurantClient;
         this.orderEventPublisher = orderEventPublisher;
+        this.orderValidationService = orderValidationService;
     }
 
     public Order placeOrder(final CustomerId customerId, final OwnerId ownerId) {
@@ -53,8 +55,17 @@ public class OrderService {
 
     public Order place(final OrderId orderId) {
         final Order order = orderRepository.findById(orderId).orElseThrow(orderId::notFound);
+        
+        log.info("Placing order {} - fetching current menu state", orderId);
+
+        var currentMenuState = orderValidationService.validateOrderDishes(order);
+        order.validateAgainstCurrentMenu(currentMenuState);
+
         order.place();
         orderRepository.save(order);
+
+        log.info("Order {} placed successfully", orderId);
+        
         return order;
     }
     public Order confirm(final OrderId orderId) {
