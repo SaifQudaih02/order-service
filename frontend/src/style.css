@@ -181,6 +181,13 @@ button:focus-visible {
   box-shadow: 0 8px 24px rgba(100, 108, 255, 0.15);
 }
 
+.restaurant-card.closed {
+  opacity: 0.6;
+  cursor: default;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
 .view-menu-hint {
   margin-top: 1rem;
   padding: 0.5rem;
@@ -188,6 +195,11 @@ button:focus-visible {
   border-radius: 6px;
   color: #646cff;
   font-size: 0.9rem;
+}
+
+.view-menu-hint.closed {
+  background: rgba(156, 163, 175, 0.15);
+  color: #9aa4ad;
 }
 
 /* Back button styles */
