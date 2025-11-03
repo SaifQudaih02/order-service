@@ -1,7 +1,9 @@
 package be.kdg.sa.backend.domain.customer;
 
+import org.jmolecules.ddd.annotation.Entity;
 import org.jmolecules.ddd.annotation.Identity;
 
+@Entity
 public class Customer {
     @Identity
     private final CustomerId customerId;

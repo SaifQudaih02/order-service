@@ -15,7 +15,4 @@ public record DishId(UUID id) {
         return new DishId( UUID.randomUUID());
     }
 
-    public NotFoundException notFound() {
-        return new NotFoundException("Dish [" + id + "] not found");
-    }
 }

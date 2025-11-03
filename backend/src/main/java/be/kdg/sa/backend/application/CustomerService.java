@@ -25,8 +25,4 @@ public class CustomerService {
         return customer;
     }
 
-    public Customer getById(CustomerId customerId) {
-        return customerRepository.findById(customerId)
-                .orElseThrow(() -> new RuntimeException("Customer not found: " + customerId));
-    }
 }

@@ -47,9 +47,6 @@ public class JpaOrderLineItemEntity {
         return quantity;
     }
 
-    public int getPosition() {
-        return position;
-    }
 
     public JpaOrderEntity getOrder() {
         return order;

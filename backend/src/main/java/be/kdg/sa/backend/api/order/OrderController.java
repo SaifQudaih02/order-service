@@ -1,6 +1,5 @@
 package be.kdg.sa.backend.api.order;
 
-import be.kdg.sa.backend.api.customer.dto.CustomerDto;
 import be.kdg.sa.backend.api.order.dto.AddDishDto;
 import be.kdg.sa.backend.api.order.dto.CreateOrderDto;
 import be.kdg.sa.backend.api.order.dto.OrderDto;

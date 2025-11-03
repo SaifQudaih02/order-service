@@ -50,27 +50,6 @@ public class RestRestaurantClient implements RestaurantClient {
         }
     }
 
-//    @Override
-//    public List<Restaurant> getAllOpenRestaurants() {
-//        try {
-//            final List<RestaurantDto> restaurants = restClient
-//                    .get()
-//                    .uri("/api/restaurants/open")
-//                    .retrieve()
-//                    .body(new org.springframework.core.ParameterizedTypeReference<List<RestaurantDto>>() {
-//                    });
-//
-//            return restaurants != null ?
-//                    restaurants.stream()
-//                            .map(this::mapToRestaurant)
-//                            .toList() :
-//                    List.of();
-//
-//        } catch (final HttpStatusCodeException e) {
-//            LOGGER.warn("Could not retrieve restaurants", e);
-//            return List.of();
-//        }
-//    }
 
     @Override
     public Optional<Menu> getMenu(UUID menuId) {
