@@ -1,6 +1,5 @@
 package be.kdg.sa.backend.domain.restaurant;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import org.jmolecules.ddd.annotation.ValueObject;
 
 import java.util.List;

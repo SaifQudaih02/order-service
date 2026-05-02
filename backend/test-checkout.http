@@ -1,0 +1,7 @@
+### Test checkout session creation with your order
+POST http://localhost:9090/api/payments/create-checkout-session/ec5379f2-98a1-4e8f-beed-3bb118f29a7e
+Content-Type: application/json
+
+### Test checkout session
+POST http://localhost:9090/api/payments/create-checkout-session/607fb54b-ba5d-40ea-8aa9-d14a4b3d8871
+Content-Type: application/json

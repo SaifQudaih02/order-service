@@ -10,7 +10,6 @@ import be.kdg.sa.backend.domain.order.OrderRepository;
 import be.kdg.sa.backend.domain.restaurant.DishId;
 import be.kdg.sa.backend.domain.restaurant.OwnerId;
 import be.kdg.sa.backend.domain.restaurant.RestaurantClient;
-import be.kdg.sa.backend.domain.restaurant.RestaurantId;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -45,8 +44,8 @@ public class OrderServiceTest {
         DishId dishId = new DishId(UUID.randomUUID());
         OwnerId ownerId = new OwnerId(UUID.randomUUID());
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
-        Order order = Order.create(customerId, restaurantId);
+//        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        Order order = Order.create(customerId, ownerId);
 
         given(orderRepository.findById(orderId)).willReturn(Optional.of(order));
         given(restaurantClient.getPrice(ownerId, dishId)).willReturn(Optional.of(Money.of(10)));
@@ -81,9 +80,8 @@ public class OrderServiceTest {
         OrderId orderId = OrderId.create();
         DishId dishId = new DishId(UUID.randomUUID());
         OwnerId ownerId = new OwnerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        Order order = Order.create(customerId, restaurantId);
+        Order order = Order.create(customerId, ownerId);
 
         given(orderRepository.findById(orderId)).willReturn(Optional.of(order));
         given(restaurantClient.getPrice(ownerId,dishId)).willReturn(Optional.empty());
@@ -96,15 +94,15 @@ public class OrderServiceTest {
     void shouldPlaceOrder() {
         // Arrange
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
+        OwnerId ownerId = new OwnerId(UUID.randomUUID());
 
         // Act
-        Order result = sut.placeOrder(customerId, restaurantId);
+        Order result = sut.placeOrder(customerId, ownerId);
 
         // Assert
         assertThat(result).isNotNull();
         assertThat(result.getCustomerId()).isEqualTo(customerId);
-        assertThat(result.getOwnerId()).isEqualTo(restaurantId);
+        assertThat(result.getOwnerId()).isEqualTo(ownerId);
         verify(orderRepository, times(1)).save(result);
     }
 
@@ -113,8 +111,8 @@ public class OrderServiceTest {
         // Arrange
         OrderId orderId = OrderId.create();
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
-        Order order = Order.create(customerId, restaurantId);
+        OwnerId ownerId = new OwnerId(UUID.randomUUID());
+        Order order = Order.create(customerId, ownerId);
         DishId dishId = new DishId(UUID.randomUUID());
         order.addDish(dishId, Money.of(10), 2);
 
@@ -143,8 +141,8 @@ public class OrderServiceTest {
         // Arrange
         OrderId orderId = OrderId.create();
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
-        Order order = Order.create(customerId, restaurantId);
+        OwnerId ownerId = new OwnerId(UUID.randomUUID());
+        Order order = Order.create(customerId, ownerId);
         order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 2);
         order.place();
 
@@ -173,8 +171,8 @@ public class OrderServiceTest {
         // Arrange
         OrderId orderId = OrderId.create();
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
-        Order order = Order.create(customerId, restaurantId);
+        OwnerId ownerId = new OwnerId(UUID.randomUUID());
+        Order order = Order.create(customerId, ownerId);
         order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
         order.place();
         order.confirm();
@@ -204,8 +202,8 @@ public class OrderServiceTest {
         // Arrange
         OrderId orderId = OrderId.create();
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
-        Order order = Order.create(customerId, restaurantId);
+        OwnerId ownerId = new OwnerId(UUID.randomUUID());
+        Order order = Order.create(customerId, ownerId);
         order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
         order.place();
         order.confirm();
@@ -235,8 +233,8 @@ public class OrderServiceTest {
         // Arrange
         OrderId orderId = OrderId.create();
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
-        Order order = Order.create(customerId, restaurantId);
+        OwnerId ownerId = new OwnerId(UUID.randomUUID());
+        Order order = Order.create(customerId, ownerId);
         order.addDish(new DishId(UUID.randomUUID()), Money.of(10), 1);
         order.place();
         order.confirm();
@@ -267,8 +265,8 @@ public class OrderServiceTest {
         // Arrange
         OrderId orderId = OrderId.create();
         CustomerId customerId = new CustomerId(UUID.randomUUID());
-        RestaurantId restaurantId = new RestaurantId(UUID.randomUUID());
-        Order order = Order.create(customerId, restaurantId);
+        OwnerId ownerId = new OwnerId(UUID.randomUUID());
+        Order order = Order.create(customerId, ownerId);
 
         given(orderRepository.findById(orderId)).willReturn(Optional.of(order));
 

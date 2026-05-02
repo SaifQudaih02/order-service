@@ -19,12 +19,20 @@ public class RabbitMQTopology {
     public static final String ORDER_ACCEPTED_QUEUE = "order.order-accepted";
     public static final String ORDER_REJECTED_QUEUE = "order.order-rejected";
     public static final String ORDER_READY_QUEUE = "delivery.order-ready";
+
+    // --- Delivery → Order queues ---
+    public static final String DELIVERY_PICKED_UP_QUEUE = "order.delivery-picked-up";
+    public static final String DELIVERY_DELIVERED_QUEUE = "order.delivery-delivered";
     
     // Routing keys
     public static final String ORDER_PLACED_ROUTING_KEY = "order.placed";
     public static final String ORDER_ACCEPTED_ROUTING_KEY = "order.accepted";
     public static final String ORDER_REJECTED_ROUTING_KEY = "order.rejected";
     public static final String ORDER_READY_ROUTING_KEY = "order.ready";
+    // --- Delivery → Order routing keys ---
+    public static final String DELIVERY_PICKED_UP_ROUTING_KEY = "delivery.picked-up";
+    public static final String DELIVERY_DELIVERED_ROUTING_KEY = "delivery.delivered";
+
 
     // 1. Declare the exchange
     @Bean
@@ -85,5 +93,29 @@ public class RabbitMQTopology {
                 .bind(orderReadyQueue)
                 .to(orderEventsExchange)
                 .with(ORDER_READY_ROUTING_KEY);
+    }
+    @Bean
+    Queue deliveryPickedUpQueue() {
+        return new Queue(DELIVERY_PICKED_UP_QUEUE, true);
+    }
+
+    @Bean
+    Queue deliveryDeliveredQueue() {
+        return new Queue(DELIVERY_DELIVERED_QUEUE, true);
+    }
+    @Bean
+    Binding deliveryPickedUpBinding(Queue deliveryPickedUpQueue, TopicExchange orderEventsExchange) {
+        return BindingBuilder
+                .bind(deliveryPickedUpQueue)
+                .to(orderEventsExchange)
+                .with(DELIVERY_PICKED_UP_ROUTING_KEY);
+    }
+
+    @Bean
+    Binding deliveryDeliveredBinding(Queue deliveryDeliveredQueue, TopicExchange orderEventsExchange) {
+        return BindingBuilder
+                .bind(deliveryDeliveredQueue)
+                .to(orderEventsExchange)
+                .with(DELIVERY_DELIVERED_ROUTING_KEY);
     }
 }

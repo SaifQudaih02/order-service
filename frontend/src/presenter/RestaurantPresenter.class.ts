@@ -1,4 +1,4 @@
- import { getRestaurants, getRestaurantMenu } from '../services/RestaurantService'
+import { getRestaurants, getRestaurantMenu } from '../services/RestaurantService'
 import { CartManager } from './cartManager'
 import { OrderManager } from './orderManager'
 import {
@@ -16,6 +16,8 @@ import {
   attachCartControlHandlers
 } from './menuView'
 import page from 'page'
+import { createCheckoutSession, redirectToCheckout } from '../services/PaymentService'
+import { renderCheckoutForm, attachCheckoutFormHandlers, type CheckoutFormData } from '../pages/CheckoutForm'
 
 const DEFAULT_CUSTOMER_ID = "550e8400-e29b-41d4-a716-446655449999"
 
@@ -125,7 +127,7 @@ export class RestaurantPresenter {
     attachQuantityControlHandlers(menuView, this.cart, () => this.handleCartUpdate(menuView))
     
     const createOrderBtn = menuView.querySelector('#create-order-btn')
-    createOrderBtn?.addEventListener('click', () => this.handleCreateOrder(menuView))
+    createOrderBtn?.addEventListener('click', () => this.handleCheckout())
     
     this.handleCartUpdate(menuView)
   }
@@ -135,37 +137,185 @@ export class RestaurantPresenter {
     attachCartControlHandlers(menuView, this.cart, () => this.handleCartUpdate(menuView))
   }
 
-  private async handleCreateOrder(menuView: HTMLElement): Promise<void> {
+  private async handleCheckout(): Promise<void> {
     if (!this.currentRestaurantId || this.cart.isEmpty()) {
       alert('Please add items to your order first.')
       return
     }
 
-    const createOrderBtn = menuView.querySelector('#create-order-btn') as HTMLButtonElement
-    createOrderBtn.disabled = true
-    createOrderBtn.textContent = 'Creating Order...'
+    // Show checkout form instead of direct redirect
+    this.showCheckoutForm()
+  }
 
+  private showCheckoutForm(): void {
+    const viewContainer = this.getViewContainer()
+
+    viewContainer.innerHTML = `
+      <div class="menu-navigation">
+        <button id="back-to-menu" class="back-btn">← Back to Menu</button>
+      </div>
+      ${renderCheckoutForm()}
+    `
+
+    const backBtn = viewContainer.querySelector('#back-to-menu')
+    backBtn?.addEventListener('click', () => {
+      // Go back to restaurant menu
+      if (this.currentRestaurantId) {
+        this.showRestaurantMenu(this.currentRestaurantId)
+      }
+    })
+
+    attachCheckoutFormHandlers(
+      viewContainer,
+      (data) => this.processCheckout(data),
+      () => {
+        if (this.currentRestaurantId) {
+          this.showRestaurantMenu(this.currentRestaurantId)
+        }
+      }
+    )
+  }
+
+  private async processCheckout(customerData: CheckoutFormData): Promise<void> {
+    if (!this.currentRestaurantId) return
+
+    const submitBtn = document.querySelector('#submit-checkout') as HTMLButtonElement
+    
     try {
+      if (submitBtn) {
+        submitBtn.disabled = true
+        submitBtn.textContent = 'Processing...'
+      }
+
+      console.log('🔵 Step 1: Creating order with customer data...')
+      console.log('Customer:', customerData)
+
+      // 1. Create order from cart WITH customer data
       const order = await this.orderManager.createOrderFromCart(
         this.currentRestaurantId,
         DEFAULT_CUSTOMER_ID,
-        this.cart
+        this.cart,
+        customerData
       )
 
-      alert(`Order created successfully! Order ID: ${order.id}`)
-      
-      this.cart.clear()
-      if (this.currentRestaurantId) {
-        await this.showRestaurantMenu(this.currentRestaurantId)
-      }
+      console.log('✅ Step 1 complete - Order ID:', order.id)
+
+      // Store customer data and orderId
+      sessionStorage.setItem('lastOrderId', order.id)
+      sessionStorage.setItem('customerData', JSON.stringify(customerData))
+
+      // 2. Place the order (DRAFT -> PLACED) - includes validation
+      console.log('🔵 Step 2: Placing order and validating dishes...')
+      await this.placeOrder(order.id)
+
+      // 3. Create Stripe checkout session
+      console.log('🔵 Step 3: Creating checkout session...')
+      const checkoutSession = await createCheckoutSession(order.id)
+
+      console.log('✅ Step 3 complete - Session:', checkoutSession.sessionId)
+
+      // 4. Redirect to Stripe Checkout
+      console.log('🔵 Step 4: Redirecting to Stripe...')
+      redirectToCheckout(checkoutSession.url)
 
     } catch (error: any) {
-      console.error('Error creating order:', error)
-      alert(error.message || 'Failed to create order. Please try again.')
-    } finally {
-      createOrderBtn.disabled = false
-      createOrderBtn.textContent = 'Create Order'
+      console.error('❌ Checkout failed:', error)
+      
+      // Show validation error to user
+      const errorMessage = this.extractValidationError(error.message)
+      this.showValidationError(errorMessage)
+      
+      if (submitBtn) {
+        submitBtn.disabled = false
+        submitBtn.textContent = 'Continue to Payment'
+      }
     }
+  }
+
+  private extractValidationError(errorMessage: string): string {
+    console.log('🔍 Extracting validation error from:', errorMessage)
+    
+    // Try different patterns
+    const patterns = [
+      /Failed to place order: (.+)/,
+      /message[":]+\s*"?([^"]+)"?/i,
+      /error[":]+\s*"?([^"]+)"?/i,
+      /reason[":]+\s*"?([^"]+)"?/i
+    ]
+    
+    for (const pattern of patterns) {
+      const match = errorMessage.match(pattern)
+      if (match && match[1]) {
+        console.log('✅ Extracted:', match[1])
+        return match[1]
+      }
+    }
+    
+    console.log('⚠️ No pattern matched, returning full message')
+    return errorMessage
+  }
+
+  private showValidationError(message: string): void {
+    const viewContainer = this.getViewContainer()
+    const existingError = viewContainer.querySelector('.validation-error')
+    
+    if (existingError) {
+      existingError.remove()
+    }
+
+    const errorDiv = document.createElement('div')
+    errorDiv.className = 'validation-error'
+    errorDiv.innerHTML = `
+      <h4>⚠️ Order Validation Failed</h4>
+      <p><strong>Issue:</strong> ${message}</p>
+      <p class="error-hint">💡 Please return to the menu to review your order. Some dishes may no longer be available or prices may have changed.</p>
+    `
+
+    const form = viewContainer.querySelector('.checkout-form-container')
+    if (form) {
+      form.insertAdjacentElement('beforebegin', errorDiv)
+      errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+  }
+
+  private async placeOrder(orderId: string): Promise<void> {
+    console.log('🔵 Placing order:', orderId)
+    
+    const placeResponse = await fetch(`http://localhost:9090/api/orders/${orderId}/place`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    })
+    
+    console.log('🔵 Place order response status:', placeResponse.status)
+    console.log('🔵 Place order response headers:', Object.fromEntries(placeResponse.headers.entries()))
+    
+    if (!placeResponse.ok) {
+      let errorMessage = 'Failed to place order'
+      
+      try {
+        const contentType = placeResponse.headers.get('content-type')
+        console.log('🔵 Error content-type:', contentType)
+        
+        if (contentType && contentType.includes('application/json')) {
+          const errorData = await placeResponse.json()
+          console.error('❌ JSON error response:', errorData)
+          errorMessage = errorData.message || errorData.error || errorData.reason || JSON.stringify(errorData)
+        } else {
+          const errorText = await placeResponse.text()
+          console.error('❌ Text error response:', errorText)
+          if (errorText.trim()) {
+            errorMessage = errorText
+          }
+        }
+      } catch (parseError) {
+        console.error('❌ Could not parse error response:', parseError)
+      }
+      
+      console.error('❌ Final error message:', errorMessage)
+      throw new Error(errorMessage)
+    }
+    
+    console.log('✅ Order placed (status: PLACED)')
   }
 
   resetState(): void {

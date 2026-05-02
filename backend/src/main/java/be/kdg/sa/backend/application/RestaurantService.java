@@ -11,8 +11,8 @@ import java.util.UUID;
 
 @Service
 public class RestaurantService {
-    
- private final RestRestaurantClient restaurantClient;
+
+    private final RestRestaurantClient restaurantClient;
 
     public RestaurantService(RestRestaurantClient restaurantClient) {
         this.restaurantClient = restaurantClient;
@@ -21,13 +21,11 @@ public class RestaurantService {
     public List<Restaurant> getAllRestaurants() {
         return restaurantClient.getAllRestaurants();
     }
-    public List<Restaurant> getAllOpenRestaurants() {
-        return restaurantClient.getAllOpenRestaurants();
-    }
 
     public Restaurant getRestaurant(UUID id) {
         return restaurantClient.getRestaurant(id);
     }
+
     public Optional<Menu> getMenu(UUID menuId) {
         return restaurantClient.getMenu(menuId);
     }

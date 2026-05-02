@@ -1,19 +1,22 @@
 package be.kdg.sa.backend.api.stripe;
 
-import be.kdg.sa.backend.api.stripe.dto.PaymentIntentResponse;
+import be.kdg.sa.backend.api.stripe.dto.CheckoutSessionResponse;
 import be.kdg.sa.backend.application.PaymentService;
 import be.kdg.sa.backend.domain.order.OrderId;
 import com.stripe.exception.StripeException;
-import com.stripe.model.PaymentIntent;
+import com.stripe.model.checkout.Session;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
+import org.springframework.web.bind.annotation.CrossOrigin;
+
 @Slf4j
 @RestController
 @RequestMapping("/api/payments")
+@CrossOrigin(origins = "http://localhost:5173")
 public class PaymentController {
     private final PaymentService paymentService;
 
@@ -21,33 +24,24 @@ public class PaymentController {
         this.paymentService = paymentService;
     }
 
-    @PostMapping("/create-payment-intent/{orderId}")
-    public ResponseEntity<PaymentIntentResponse> createPaymentIntent(@PathVariable UUID orderId) {
+    @PostMapping("/create-checkout-session/{orderId}")
+    public ResponseEntity<CheckoutSessionResponse> createCheckoutSession(@PathVariable UUID orderId) {
         try {
-            PaymentIntent paymentIntent = paymentService.createPaymentIntent(new OrderId(orderId));
+            log.info("Creating checkout session for order: {}", orderId);
+            Session session = paymentService.createCheckoutSession(new OrderId(orderId));
             
-            PaymentIntentResponse response = new PaymentIntentResponse(
-                paymentIntent.getClientSecret(),
-                paymentIntent.getId(),
-                paymentIntent.getAmount(),
-                paymentIntent.getCurrency()
+            CheckoutSessionResponse response = new CheckoutSessionResponse(
+                session.getId(),
+                session.getUrl()
             );
             
+            log.info("Checkout session created: {} -> {}", session.getId(), session.getUrl());
             return ResponseEntity.ok(response);
         } catch (StripeException e) {
-            log.error("Stripe error: {}", e.getMessage());
+            log.error("Stripe error: {}", e.getMessage(), e);
             return ResponseEntity.internalServerError().build();
         }
     }
 
-    @GetMapping("/status/{paymentIntentId}")
-    public ResponseEntity<String> getPaymentStatus(@PathVariable String paymentIntentId) {
-        try {
-            PaymentIntent paymentIntent = paymentService.confirmPayment(paymentIntentId);
-            return ResponseEntity.ok(paymentIntent.getStatus());
-        } catch (StripeException e) {
-            log.error("Stripe error: {}", e.getMessage());
-            return ResponseEntity.internalServerError().build();
-        }
-    }
+    // success and cancel endpoints can be handled on the frontend
 }

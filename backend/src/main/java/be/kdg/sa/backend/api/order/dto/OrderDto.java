@@ -11,30 +11,39 @@ import java.util.UUID;
 
 @ValueObject
 public record OrderDto(
-    UUID id,
-    UUID ownerId,
-    UUID customerId,
-    OrderStatus state,
-    String rejectionReason,
-    List<OrderLineDto> lines
+        UUID id,
+        UUID restaurantId,
+        UUID customerId,
+        OrderStatus orderStatus,
+        String rejectionReason,
+        List<OrderLineDto> lineItems
 ) {
     public static OrderDto from(Order order) {
+        List<OrderLineDto> lineItems = order.getLineItems().stream()
+            .map(OrderLineDto::from)
+            .toList();
+            
         return new OrderDto(
             order.getOrderId().id(),
             order.getOwnerId().id(),
             order.getCustomerId().customerId(),
             order.getOrderStatus(),
             order.getRejectionReason(),
-            order.getLineItems().stream()
-                .map(OrderLineDto::from)
-                .toList()
+            lineItems
         );
     }
 
-    public record OrderLineDto(UUID dishId, BigDecimal price , int quantity){
-        public static OrderLineDto from(OrderLineItem orderLine) {
-            return new OrderLineDto(orderLine.getDishId().id(), orderLine.getUnitPrice().amount(),
-                     orderLine.getQuantity());
+    public record OrderLineDto(
+        UUID dishId,
+        BigDecimal unitPrice,
+        int quantity
+    ) {
+        public static OrderLineDto from(OrderLineItem item) {
+            return new OrderLineDto(
+                item.getDishId().id(),
+                item.getUnitPrice().amount(),
+                item.getQuantity()
+            );
         }
     }
 }
